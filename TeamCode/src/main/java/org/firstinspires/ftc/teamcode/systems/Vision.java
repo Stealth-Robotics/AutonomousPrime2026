@@ -61,6 +61,11 @@ public class Vision extends StealthSubsystem {
         return isRightSideUp;
     }
 
+    // Update heading for megatag2 reading. Should be called in periodic
+    public void updateHeading(double pedroHeading) {
+        limelight.updateRobotOrientation(pedroHeading + Math.PI / 2); // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
+    }
+
     public Pose getPose() {
         return botPose.get().asPose();
     }
@@ -78,7 +83,7 @@ public class Vision extends StealthSubsystem {
 
     // Calculations can be visualized at https://www.desmos.com/calculator/74lsdinv9r
     public Pose3D getPose(LLResult snapshot) {
-        Position LLBotpose = snapshot.getBotpose().getPosition().toUnit(DistanceUnit.INCH); // Botpose reading in limelight coordinates
+        Position LLBotpose = snapshot.getBotpose_MT2().getPosition().toUnit(DistanceUnit.INCH); // Botpose reading in limelight coordinates
         double x = LLBotpose.x;
         double y = LLBotpose.y;
         double z = LLBotpose.z;

@@ -82,6 +82,7 @@ public class Robot extends StealthSubsystem {
 
         turret.update(shotValues.turretAngle, shotValues.turretVelocity);
         shooter.update(shotValues.rpm, shotValues.hoodAngle);
+        vision.updateHeading(robotPose.heading());
 
         loopTimeTracker.update();
 

@@ -87,8 +87,12 @@ public class Vision extends StealthSubsystem {
 
         double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y,2) + Math.pow(botPose.z() - PIVOT_Z,2); // Squared distance between the bot and the pivot axis
 
-        // Calculation from desmos, with an added  + PIVOT_Y term to account for an off-center axis. Note that z is assumed to be 0 by nature of the calculations.
-        return new Pose3D(botPose.x(), Math.sqrt(pivotDistance2 - PIVOT_Y * PIVOT_Y) + PIVOT_Y, 0);
+        double fieldSideSign = 1; // Variable designates whether robot is on the positive or negative side of the hive
+        if(currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) fieldSideSign = -1; // Red Right and Blue Left are in the negative-y direction
+
+        // Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis, and fieldSideSign term to account for square root ambiguity.
+        // Note that z is assumed to be 0 by nature of the calculations.
+        return new Pose3D(botPose.x(), fieldSideSign * Math.sqrt(pivotDistance2 - PIVOT_Y * PIVOT_Y) + PIVOT_Y, 0);
     }
 
     @Override

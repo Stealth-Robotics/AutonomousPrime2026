@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.stealthrobotics.library.Commands.runOnce;
 import static org.stealthrobotics.library.Commands.sequence;
 import static org.stealthrobotics.library.Commands.waitSeconds;
 import static org.stealthrobotics.library.Commands.waitUntil;
 import static org.stealthrobotics.library.opmodes.StealthOpMode.telemetry;
 
 import com.arcrobotics.ftclib.command.Command;
+import com.arcrobotics.ftclib.command.RepeatCommand;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -32,6 +34,8 @@ public class Robot extends StealthSubsystem {
     // The time it takes for all 4 pollen to leave the shooter
     private static final int SHOT_TIME = 800;
 
+    private boolean retryShot;
+
     public Robot(HardwareMap h) {
         drive = new Drive(h);
         intake = new Intake(h);
@@ -44,12 +48,21 @@ public class Robot extends StealthSubsystem {
 
     public Command shoot() {
         return sequence(
+            runOnce(() -> retryShot = true),
             shooter.runShooter(),
-            waitUntil(shooter::atTargetRPM).withTimeout(1500),
-            waitUntil(() -> !turret.isWrapping()).withTimeout(1000),
-            shooter.openGate(),
-            intake.intake(),
-            waitSeconds(SHOT_TIME),
+            new RepeatCommand(
+                sequence(
+                    waitUntil(shooter::atTargetRPM).withTimeout(1500),
+                    waitUntil(() -> !turret.isWrapping()),
+                    shooter.openGate(),
+                    intake.intake(),
+                    waitSeconds(SHOT_TIME)
+                        .andThen(runOnce(() -> retryShot = false))
+                        .interruptOn(turret::isWrapping),
+                    shooter.closeGate(),
+                    intake.stop()
+                )
+            ).interruptOn(() -> !retryShot),
             shooter.closeGate(),
             intake.stop(),
             shooter.stopShooter()

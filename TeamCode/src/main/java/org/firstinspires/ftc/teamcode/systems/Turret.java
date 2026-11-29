@@ -17,8 +17,6 @@ import org.stealthrobotics.library.StealthSubsystem;
 public class Turret extends StealthSubsystem {
     private final TurretState state = TurretState.TRACKING;
 
-    private final Telemetry dashboard = FtcDashboard.getInstance().getTelemetry();
-
     private final DcMotorEx turretMotor;
     private final PIDController turretController;
 
@@ -150,12 +148,6 @@ public class Turret extends StealthSubsystem {
         motorPower += TURRET_kPV * velocityError + TURRET_kV * targetVelocity;
 
         turretMotor.setPower(motorPower);
-
-        dashboard.addData("current angle", currentAngle);
-        dashboard.addData("target angle", targetAngle);
-        dashboard.addData("current velocity", getVelocity());
-        dashboard.addData("target velocity", targetVelocity);
-        dashboard.update();
 
         telemetry.addData("Turret Angle Error", turretController.getPositionError());
     }

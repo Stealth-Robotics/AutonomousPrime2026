@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -48,6 +49,9 @@ public class Drive extends StealthSubsystem {
     }
 
     public Drive(HardwareMap h) {
+        GoBildaPinpointDriver pp = h.get(GoBildaPinpointDriver.class, "pinpoint");
+        pp.setYawScalar(1);
+
         follower = Constants.create(h);
     }
 

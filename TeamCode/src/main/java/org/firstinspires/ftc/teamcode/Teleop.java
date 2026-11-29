@@ -5,6 +5,7 @@ import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.SelectCommand;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.systems.Drive;
@@ -48,6 +49,10 @@ public abstract class Teleop extends StealthOpMode {
                 robot.shooter.stopShooter(),
                 () -> robot.shooter.getState().equals(Shooter.ShooterState.STOPPED)
             )
+        );
+
+        driverGamepad.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
+            new InstantCommand(() -> robot.drive.setPose(new Pose(0, 0, 0)))
         );
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());

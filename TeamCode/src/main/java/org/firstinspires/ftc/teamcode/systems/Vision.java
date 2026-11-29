@@ -25,7 +25,8 @@ public class Vision extends StealthSubsystem {
 //    private static final Set<Integer> RED_RIGHT_TAG_IDS = Set.of(34, 35, 36, 37);
 //    private static final Set<Integer> BLUE_RIGHT_TAG_IDS = Set.of(38, 39, 40, 41);
 //    private static final Set<Integer> BLUE_LEFT_TAG_IDS = Set.of(42, 43, 44, 45);
-    private static final double PIVOT_Y = 71.5; // pivot y in pedro coordinates
+    private static final double PEDRO_MIDLINE = 70.75; // Represents the midline in pedro coordinates
+    private static final double PIVOT_Y = 70.75; // pivot y in pedro coordinates
     private static final double PIVOT_Z = 43.95; // pivot height in inches //TODO: Refine
     private int currentPipeline = 1;
     private final Limelight3A limelight;
@@ -63,7 +64,7 @@ public class Vision extends StealthSubsystem {
 
     // Update heading for megatag2 reading. Should be called in periodic
     public void updateHeading(double pedroHeading) {
-        limelight.updateRobotOrientation(pedroHeading + Math.PI / 2); // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
+        limelight.updateRobotOrientation(AngleUnit.normalizeRadians(pedroHeading + Math.PI / 2)); // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
     }
 
     public Pose getPose() {
@@ -88,7 +89,7 @@ public class Vision extends StealthSubsystem {
         double y = LLBotpose.y;
         double z = LLBotpose.z;
 
-        Pose3D botPose = new Pose3D(y + 72, 72 - x, z); // Botpose in pedro coordinates - from https://pedropathing.com/docs/pathing/reference/coordinates
+        Pose3D botPose = new Pose3D(y + PEDRO_MIDLINE, PEDRO_MIDLINE - x, z); // Botpose in pedro coordinates - from https://pedropathing.com/docs/pathing/reference/coordinates
 
         double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y,2) + Math.pow(botPose.z() - PIVOT_Z,2); // Squared distance between the bot and the pivot axis
 

@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.stealthrobotics.library.Commands.none;
+import static org.stealthrobotics.library.Commands.run;
 import static org.stealthrobotics.library.Commands.sequence;
 import static org.stealthrobotics.library.Commands.waitSeconds;
 import static org.stealthrobotics.library.Commands.waitUntil;
 import static org.stealthrobotics.library.opmodes.StealthOpMode.telemetry;
 
 import com.arcrobotics.ftclib.command.Command;
+import com.arcrobotics.ftclib.command.RepeatCommand;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -45,14 +48,22 @@ public class Robot extends StealthSubsystem {
     public Command shoot() {
         return sequence(
             shooter.runShooter(),
-            waitUntil(shooter::atTargetRPM).withTimeout(1500),
-            waitUntil(() -> !turret.isWrapping()).withTimeout(1000),
-            shooter.openGate(),
-            intake.intake(),
-            waitUntil(turret::isWrapping).withTimeout(SHOT_TIME), // Terminate if turret starts wrapping, or if the allotted time elapses
-            shooter.closeGate(),
-            intake.stop(),
+            shooter.beginVolley(),
+            new RepeatCommand(attemptVolley()).interruptOn(shooter::isVolleyComplete),
             shooter.stopShooter()
+        );
+    }
+
+    private Command attemptVolley() {
+        return sequence(
+                waitUntil(shooter::atTargetRPM).withTimeout(1500),
+                waitUntil(() -> !turret.isWrapping()).withTimeout(1000),
+                shooter.openGate(),
+                intake.intake(),
+                waitSeconds(SHOT_TIME).interruptOn(turret::isWrapping),
+                shooter.closeGate(),
+                intake.stop(),
+                conditional(turret::isWrapping, none(), shooter.finishVolley())
         );
     }
 

@@ -50,6 +50,7 @@ public class Shooter extends StealthSubsystem {
     private static final double TICKS_PER_REVOLUTION = 28;
 
     private double targetRPM = 0, hoodCompensation = 0;
+    private boolean completedVolley = false;
 
     public enum ShooterState {
         SHOOTING,
@@ -110,6 +111,16 @@ public class Shooter extends StealthSubsystem {
         return new InstantCommand(() -> gateServo.setPosition(GATE_CLOSED_POSITION));
     }
 
+    public Command beginVolley() {
+        return new InstantCommand(() -> completedVolley = false);
+    }
+    public Command finishVolley() {
+        return new InstantCommand(() -> completedVolley = true);
+    }
+
+    public boolean isVolleyComplete() {
+        return completedVolley;
+    }
     public ShooterState getState() {
         return state;
     }

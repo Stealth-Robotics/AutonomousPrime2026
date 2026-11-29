@@ -36,7 +36,6 @@ public class Vision extends StealthSubsystem {
     private int currentPipeline = 1;
     private boolean isRightSideUp = true;
 
-
     public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
@@ -90,10 +89,7 @@ public class Vision extends StealthSubsystem {
     public Pose3D getPose(LLResult snapshot) {
         // Botpose reading in limelight coordinates
         Position LLBotPose = snapshot.getBotpose_MT2().getPosition().toUnit(DistanceUnit.INCH);
-
-        double x = LLBotPose.x;
-        double y = LLBotPose.y;
-        double z = LLBotPose.z;
+        double x = LLBotPose.x, y = LLBotPose.y, z = LLBotPose.z;
 
         // Botpose in pedro coordinates - from https://pedropathing.com/docs/pathing/reference/coordinates
         Pose3D botPose = new Pose3D(y + PEDRO_MIDLINE, PEDRO_MIDLINE - x, z);
@@ -117,7 +113,7 @@ public class Vision extends StealthSubsystem {
     @Override
     public void periodic() {
         LLResult snapshot = limelight.getLatestResult();
-        telemetry.addData("isnull", snapshot == null);
+        telemetry.addData("Snapshot Null", snapshot == null);
 
         if (snapshot != null && snapshot.isValid()) {
             // Used to determine hive state
@@ -126,15 +122,17 @@ public class Vision extends StealthSubsystem {
             if (pitchMagnitude > 45) {
                 // Bot thinks it is facing significantly upwards or downwards - signifying incorrect pipeline
                 switchPipeline();
-                return; // Bot needs to wait until subsequent loop to use snapshot
+                return;
             }
             else if (pitchMagnitude > 10) {
                 // Bot thinks hive is in a transitional state and does not collect position:
-                return; // Delay until adequate reading is acquired
+                return;
             }
 
             botPose.update(getPose(snapshot));
-//            if(botPose.numReadings() > 10) { // Uncomment when code begins working
+
+            // Uncomment when code is working
+//            if (botPose.numReadings() > 10) {
 //                limelight.stop();
 //                botPose.clear();
 //            }

@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.util;
 
-public class FilteredPose3D { // Filtered pose for limelight readings - using a low-pass filter algorithm
+/**
+ * Class that uses low-pass filters to remove noise from limelight readings
+ */
+public class FilteredPose3D {
     private Pose3D previous;
+
     private final double alpha;
     private int readings;
 
@@ -12,18 +16,20 @@ public class FilteredPose3D { // Filtered pose for limelight readings - using a 
     }
 
     public void update(Pose3D newValue) {
-        if (readings == 0) { // Give full weight to an initial value
+        // Give full weight to an initial value
+        if (readings == 0) {
             previous = newValue;
             readings++;
             return;
         }
 
         previous = new Pose3D(
-                previous.x() * alpha + newValue.x() * (1 - alpha),
-                previous.y() * alpha + newValue.y() * (1 - alpha),
-                previous.z() * alpha + newValue.z() * (1 - alpha),
-                previous.heading() * alpha + newValue.heading() * (1 - alpha)
+            previous.x() * alpha + newValue.x() * (1 - alpha),
+            previous.y() * alpha + newValue.y() * (1 - alpha),
+            previous.z() * alpha + newValue.z() * (1 - alpha),
+            previous.heading() * alpha + newValue.heading() * (1 - alpha)
         );
+
         readings++;
     }
 

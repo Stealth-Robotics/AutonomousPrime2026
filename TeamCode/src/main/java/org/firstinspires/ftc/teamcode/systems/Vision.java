@@ -64,14 +64,18 @@ public class Vision extends StealthSubsystem {
 
     // Update heading for megatag2 reading. Should be called in periodic
     public void updateHeading(double pedroHeading) {
-        limelight.updateRobotOrientation(AngleUnit.normalizeRadians(pedroHeading + Math.PI / 2)); // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
+        // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
+        double robotYawDegrees = Math.toDegrees(AngleUnit.normalizeRadians(pedroHeading + Math.PI / 2));
+
+        limelight.updateRobotOrientation(robotYawDegrees);
     }
 
     public Pose getPose() {
         return botPose.get().asPose();
     }
 
-    private void switchPipeline() { // Switch pipeline when limelight determines its using the wrong hive state
+    // Switch pipeline when limelight determines its using the wrong hive state
+    private void switchPipeline() {
         switch (currentPipeline) {
             case RED_LEFT_PIPELINE: setPipeline(RED_RIGHT_PIPELINE); isRightSideUp = true; break;
             case RED_RIGHT_PIPELINE: setPipeline(RED_LEFT_PIPELINE); isRightSideUp = false; break;
@@ -84,20 +88,29 @@ public class Vision extends StealthSubsystem {
 
     // Calculations can be visualized at https://www.desmos.com/calculator/74lsdinv9r
     public Pose3D getPose(LLResult snapshot) {
-        Position LLBotpose = snapshot.getBotpose_MT2().getPosition().toUnit(DistanceUnit.INCH); // Botpose reading in limelight coordinates
+        // Botpose reading in limelight coordinates
+        Position LLBotpose = snapshot.getBotpose_MT2().getPosition().toUnit(DistanceUnit.INCH);
         double x = LLBotpose.x;
         double y = LLBotpose.y;
         double z = LLBotpose.z;
 
-        Pose3D botPose = new Pose3D(y + PEDRO_MIDLINE, PEDRO_MIDLINE - x, z); // Botpose in pedro coordinates - from https://pedropathing.com/docs/pathing/reference/coordinates
+        // Botpose in pedro coordinates - from https://pedropathing.com/docs/pathing/reference/coordinates
+        Pose3D botPose = new Pose3D(y + PEDRO_MIDLINE, PEDRO_MIDLINE - x, z);
 
-        double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y,2) + Math.pow(botPose.z() - PIVOT_Z,2); // Squared distance between the bot and the pivot axis
+        // Squared distance between the bot and the pivot axis
+        double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y,2) + Math.pow(botPose.z() - PIVOT_Z,2);
 
-        double fieldSideSign = 1; // Variable designates whether robot is on the positive or negative side of the hive
-        if(currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) fieldSideSign = -1; // Red Right and Blue Left are in the negative-y direction
+        // Variable designates whether robot is on the positive or negative side of the hive
+        double fieldSideSign = 1;
+        // Red Right and Blue Left are in the negative-y direction:
+        if(currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) fieldSideSign = -1;
 
-        // Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis, and fieldSideSign term to account for square root ambiguity.
-        // Note that z is assumed to be 0 by nature of the calculations.
+
+        /*
+        *  Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis,
+        *  and fieldSideSign term to account for square root ambiguity.
+        *  Note that z is assumed to be 0 by nature of the calculations.
+        */
         return new Pose3D(botPose.x(), fieldSideSign * Math.sqrt(pivotDistance2 - PIVOT_Y * PIVOT_Y) + PIVOT_Y, 0);
     }
 
@@ -108,10 +121,12 @@ public class Vision extends StealthSubsystem {
 
         if(snapshot != null && snapshot.isValid()) {
             double pitchMagnitude = Math.abs(snapshot.getBotpose().getOrientation().getPitch(AngleUnit.DEGREES)); // Used to determine hive state
-            if(pitchMagnitude > 45) { // Bot thinks it is facing significantly upwards or downwards - signifying incorrect pipeline
+            if(pitchMagnitude > 45) {
+                // Bot thinks it is facing significantly upwards or downwards - signifying incorrect pipeline
                 switchPipeline();
                 return; // Bot needs to wait until subsequent loop to use snapshot
-            } else if(pitchMagnitude > 10) { // Bot thinks hive is in a transitional state and does not collect position
+            } else if(pitchMagnitude > 10) {
+                // Bot thinks hive is in a transitional state and does not collect position:
                 return; // Delay until adequate reading is acquired
             }
 

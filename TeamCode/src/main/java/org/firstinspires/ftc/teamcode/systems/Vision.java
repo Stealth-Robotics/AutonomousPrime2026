@@ -43,7 +43,7 @@ public class Vision extends StealthSubsystem {
         limelight.setPollRateHz(20);
         limelight.pipelineSwitch(0);
 
-        if (Alliance.isBlue())
+        if (Alliance.isRed())
             setPipeline(RED_RIGHT_PIPELINE); // Pipeline selection based on side facing upwards
         else
             setPipeline(BLUE_RIGHT_PIPELINE);

@@ -33,17 +33,16 @@ public class Vision extends StealthSubsystem {
     private static final double PIVOT_Y = 70.75; // pivot y in pedro coordinates
     private static final double PIVOT_Z = 43.95; // pivot height in inches //TODO: Refine
 
-    private int currentPipeline = 1;
+    private int currentPipeline = -1;
     private boolean isRightSideUp = true;
 
     public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-
         limelight.setPollRateHz(20);
-        limelight.pipelineSwitch(0);
 
+        // Pipeline selection based on side facing upwards
         if (Alliance.isRed())
-            setPipeline(RED_RIGHT_PIPELINE); // Pipeline selection based on side facing upwards
+            setPipeline(RED_RIGHT_PIPELINE);
         else
             setPipeline(BLUE_RIGHT_PIPELINE);
 
@@ -63,15 +62,12 @@ public class Vision extends StealthSubsystem {
         return isRightSideUp;
     }
 
-    // Update heading for MT2 reading. Should be called in periodic
+    /*
+        Updates the limelight's heading reference for use with MT2 calculations. Uses the PedroPathing to
+        Limelight heading conversion formula from https://pedropathing.com/docs/pathing/reference/coordinates
+    */
     public void updateHeading(double pedroHeading) {
-        // Pedro to limelight adapted from https://pedropathing.com/docs/pathing/reference/coordinates
-        double robotYawDegrees = Math.toDegrees(AngleUnit.normalizeRadians(pedroHeading + Math.PI / 2));
-        limelight.updateRobotOrientation(robotYawDegrees);
-    }
-
-    public Pose getPose() {
-        return botPose.get().asPose();
+        limelight.updateRobotOrientation(Math.toDegrees(AngleUnit.normalizeRadians(pedroHeading + Math.PI / 2)));
     }
 
     // Switch pipeline when limelight determines its using the wrong hive state
@@ -86,7 +82,7 @@ public class Vision extends StealthSubsystem {
     }
 
     // Calculations can be visualized at https://www.desmos.com/calculator/74lsdinv9r
-    public Pose3D getPose(LLResult snapshot) {
+    private Pose3D getPose(LLResult snapshot) {
         // Botpose reading in limelight coordinates
         Position LLBotPose = snapshot.getBotpose_MT2().getPosition().toUnit(DistanceUnit.INCH);
         double x = LLBotPose.x, y = LLBotPose.y, z = LLBotPose.z;
@@ -95,19 +91,24 @@ public class Vision extends StealthSubsystem {
         Pose3D botPose = new Pose3D(y + PEDRO_MIDLINE, PEDRO_MIDLINE - x, z);
 
         // Squared distance between the bot and the pivot axis
-        double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y,2) + Math.pow(botPose.z() - PIVOT_Z,2);
+        double pivotDistance2 = Math.pow(botPose.y() - PIVOT_Y, 2) + Math.pow(botPose.z() - PIVOT_Z, 2);
 
-        // Variable designates whether robot is on the positive or negative side of the hive
-        double fieldSideSign = 1;
-        // Red Right and Blue Left are in the negative-y direction:
-        if (currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) fieldSideSign = -1;
+        // Designates whether the robot is on the positive or negative side of the hive
+        double fieldSideSign =
+            (currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) ? -1 : 1;
 
         /*
-        *  Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis,
-        *  and fieldSideSign term to account for square root ambiguity.
-        *  Note that z is assumed to be 0 by nature of the calculations.
+         *  Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis,
+         *  and fieldSideSign term to account for square root ambiguity.
+         *  Note that z is assumed to be 0 by nature of the calculations.
         */
-        return new Pose3D(botPose.x(), fieldSideSign * Math.sqrt(pivotDistance2 - PIVOT_Y * PIVOT_Y) + PIVOT_Y, 0);
+        double calculatedBotY = PIVOT_Y + fieldSideSign * Math.sqrt(pivotDistance2 - PIVOT_Z * PIVOT_Z);
+
+        return new Pose3D(botPose.x(), calculatedBotY, 0);
+    }
+
+    public Pose getPose() {
+        return botPose.get().asPose();
     }
 
     @Override

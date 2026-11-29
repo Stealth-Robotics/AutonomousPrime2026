@@ -51,10 +51,6 @@ public abstract class Teleop extends StealthOpMode {
             )
         );
 
-        driverGamepad.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
-            new InstantCommand(() -> robot.drive.setPose(new Pose(0, 0, 0)))
-        );
-
         driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
 
         // Relocalize the robot to a known field reset pose (assumes that the robot is facing forward)

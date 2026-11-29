@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.util.Pose3D;
 import org.firstinspires.ftc.teamcode.util.ShotCalculator;
 import org.firstinspires.ftc.teamcode.util.ShotValues;
 import org.stealthrobotics.library.StealthSubsystem;
+import org.stealthrobotics.library.commands.RepeatWhileCommand;
 
 public class Robot extends StealthSubsystem {
     public final Drive drive;
@@ -48,22 +49,27 @@ public class Robot extends StealthSubsystem {
     public Command shoot() {
         return sequence(
             shooter.runShooter(),
-            shooter.beginVolley(),
-            new RepeatCommand(attemptVolley()).interruptOn(shooter::isVolleyComplete),
+
+            // Volley command is repeated if the turret began wrapping to interrupt the shooting
+            new RepeatWhileCommand(turret::isWrapping, attemptVolley()),
+
             shooter.stopShooter()
         );
     }
 
+    /*
+    * attemptVolley is an attempt to fire all balls in the robot
+    * the shooting period will be interrupted if turret begins wrapping
+     */
     private Command attemptVolley() {
         return sequence(
-                waitUntil(shooter::atTargetRPM).withTimeout(1500),
-                waitUntil(() -> !turret.isWrapping()).withTimeout(1000),
-                shooter.openGate(),
-                intake.intake(),
-                waitSeconds(SHOT_TIME).interruptOn(turret::isWrapping),
-                shooter.closeGate(),
-                intake.stop(),
-                conditional(turret::isWrapping, none(), shooter.finishVolley())
+            waitUntil(shooter::atTargetRPM).withTimeout(1500),
+            waitUntil(() -> !turret.isWrapping()).withTimeout(1000),
+            shooter.openGate(),
+            intake.intake(),
+            waitSeconds(SHOT_TIME).interruptOn(turret::isWrapping),
+            shooter.closeGate(),
+            intake.stop()
         );
     }
 

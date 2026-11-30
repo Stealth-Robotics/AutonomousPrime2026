@@ -76,12 +76,12 @@ public class Robot extends StealthSubsystem {
         Pose robotPose = drive.getPose();
         Velocity robotVelocity = drive.getVelocity();
 
-//        shotCalculator.update(Pose3D.of(robotPose), robotVelocity);
-        shotCalculator.update(new Pose3D(), Velocity.zero());
+        shotCalculator.update(Pose3D.of(robotPose), robotVelocity);
         ShotValues shotValues = shotCalculator.getLatestShotValues();
 
         turret.update(shotValues.turretAngle, shotValues.turretVelocity);
         shooter.update(shotValues.rpm, shotValues.hoodAngle);
+
         vision.updateHeading(robotPose.heading());
 
         loopTimeTracker.update();

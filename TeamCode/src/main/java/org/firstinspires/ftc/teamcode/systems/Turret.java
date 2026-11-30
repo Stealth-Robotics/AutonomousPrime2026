@@ -151,11 +151,11 @@ public class Turret extends StealthSubsystem {
 
         turretMotor.setPower(motorPower);
 
-        dashboard.addData("current angle", currentAngle);
-        dashboard.addData("target angle", targetAngle);
-        dashboard.addData("current velocity", getVelocity());
-        dashboard.addData("target velocity", targetVelocity);
-        dashboard.update();
+//        dashboard.addData("current angle", currentAngle);
+//        dashboard.addData("target angle", targetAngle);
+//        dashboard.addData("current velocity", getVelocity());
+//        dashboard.addData("target velocity", targetVelocity);
+//        dashboard.update();
 
         telemetry.addData("Turret Angle Error", turretController.getPositionError());
     }

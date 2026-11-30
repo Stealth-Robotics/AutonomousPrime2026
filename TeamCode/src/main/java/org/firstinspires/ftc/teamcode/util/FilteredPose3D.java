@@ -7,16 +7,14 @@ public class FilteredPose3D {
     private Pose3D previous;
 
     private final double alpha;
-    private int readings;
+    private int readings = 0;
 
     public FilteredPose3D(double alpha) {
         this.alpha = alpha;
         previous = new Pose3D();
-        readings = 0;
     }
 
     public void update(Pose3D newValue) {
-        // Give full weight to an initial value
         if (readings == 0) {
             previous = newValue;
             readings++;
@@ -24,12 +22,11 @@ public class FilteredPose3D {
         }
 
         previous = new Pose3D(
-            previous.x() * alpha + newValue.x() * (1 - alpha),
-            previous.y() * alpha + newValue.y() * (1 - alpha),
-            previous.z() * alpha + newValue.z() * (1 - alpha),
-            previous.heading() * alpha + newValue.heading() * (1 - alpha)
+            previous.x() * (1 - alpha) + newValue.x() * alpha,
+            previous.y() * (1 - alpha) + newValue.y() * alpha,
+            previous.z() * (1 - alpha) + newValue.z() * alpha,
+            previous.heading() * (1 - alpha) + newValue.heading() * alpha
         );
-
         readings++;
     }
 
@@ -43,6 +40,5 @@ public class FilteredPose3D {
 
     public void clear() {
         previous = new Pose3D();
-        readings = 0;
     }
 }

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.systems;
 
 import static org.stealthrobotics.library.opmodes.StealthOpMode.telemetry;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.pedropathing.math.Pose;
@@ -9,6 +10,7 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
@@ -20,14 +22,10 @@ import org.stealthrobotics.library.StealthSubsystem;
 public class Vision extends StealthSubsystem {
     private final Limelight3A limelight;
     private final FilteredPose3D botPose;
+    Telemetry dash = FtcDashboard.getInstance().getTelemetry();
 
     private static final int
         RED_LEFT_PIPELINE = 0, RED_RIGHT_PIPELINE = 1, BLUE_RIGHT_PIPELINE = 2, BLUE_LEFT_PIPELINE = 3;
-
-//    private static final Set<Integer> RED_LEFT_TAG_IDS = Set.of(30, 31, 32, 33);
-//    private static final Set<Integer> RED_RIGHT_TAG_IDS = Set.of(34, 35, 36, 37);
-//    private static final Set<Integer> BLUE_RIGHT_TAG_IDS = Set.of(38, 39, 40, 41);
-//    private static final Set<Integer> BLUE_LEFT_TAG_IDS = Set.of(42, 43, 44, 45);
 
     private static final double PEDRO_MIDLINE = 70.75; // Represents the midline in pedro coordinates
     private static final double PIVOT_Y = 70.75; // pivot y in pedro coordinates
@@ -46,7 +44,7 @@ public class Vision extends StealthSubsystem {
         else
             setPipeline(BLUE_RIGHT_PIPELINE);
 
-        botPose = new FilteredPose3D(0.1); //TODO: tune
+        botPose = new FilteredPose3D(1); //TODO: tune
     }
 
     public Command track() {
@@ -114,11 +112,12 @@ public class Vision extends StealthSubsystem {
     @Override
     public void periodic() {
         LLResult snapshot = limelight.getLatestResult();
-        telemetry.addData("Snapshot Null", snapshot == null);
 
         if (snapshot != null && snapshot.isValid()) {
             // Used to determine hive state
             double pitchMagnitude = Math.abs(snapshot.getBotpose().getOrientation().getPitch(AngleUnit.DEGREES));
+
+            telemetry.addData("pitch mag", pitchMagnitude);
 
             if (pitchMagnitude > 45) {
                 // Bot thinks it is facing significantly upwards or downwards - signifying incorrect pipeline
@@ -130,16 +129,21 @@ public class Vision extends StealthSubsystem {
                 return;
             }
 
-            botPose.update(getPose(snapshot));
+            Pose3D poseResult = getPose(snapshot);
+            dash.addData("Bot x", poseResult.x());
+            botPose.update(poseResult);
+            dash.addData("Bot x filtered", botPose.get().x());
+            dash.update();
 
-            // Uncomment when code is working
-//            if (botPose.numReadings() > 10) {
-//                limelight.stop();
-//                botPose.clear();
-//            }
-
+            telemetry.addData("Raw Pose","(%.2f, %.2f, %.2f)", poseResult.x(), poseResult.y(), poseResult.z());
             telemetry.addData("LL Bot Pose Reading","(%.2f, %.2f, %.2f)", botPose.get().x(), botPose.get().y(), botPose.get().z());
-            telemetry.addData("isRightSideUp", isRightSideUp);
+
+            if (botPose.numReadings() > 10) {
+                limelight.stop();
+                botPose.clear();
+            }
         }
+
+        telemetry.addData("isRightSideUp", isRightSideUp);
     }
 }

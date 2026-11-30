@@ -20,19 +20,39 @@ import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Vision extends StealthSubsystem {
+    public enum Pipeline {
+        RED_LEFT_PIPELINE(0),
+        RED_RIGHT_PIPELINE(1),
+        BLUE_RIGHT_PIPELINE(2),
+        BLUE_LEFT_PIPELINE(3);
+
+        public final int pipelineSlot;
+
+        Pipeline(int slot){
+            this.pipelineSlot = slot;
+        }
+
+        // Returns the opposite pipeline of the same alliance
+        public Pipeline opposite(){
+            switch (pipelineSlot) {
+                case 0: return RED_RIGHT_PIPELINE;
+                case 1: return RED_LEFT_PIPELINE;
+                case 2: return BLUE_LEFT_PIPELINE;
+                default: return BLUE_RIGHT_PIPELINE;
+            }
+        }
+    }
+
     private final Limelight3A limelight;
     private final FilteredPose3D botPose;
     Telemetry dash = FtcDashboard.getInstance().getTelemetry();
 
-    private static final int
-        RED_LEFT_PIPELINE = 0, RED_RIGHT_PIPELINE = 1, BLUE_RIGHT_PIPELINE = 2, BLUE_LEFT_PIPELINE = 3;
-
     private static final double PEDRO_MIDLINE = 70.75; // Represents the midline in pedro coordinates
     private static final double PIVOT_Y = 70.75; // pivot y in pedro coordinates
     private static final double PIVOT_Z = 43.95; // pivot height in inches //TODO: Refine
+    private static final double READING_THRESHOLD = 10; // Number of readings needed for a pose
 
-    private int currentPipeline = -1;
-    private boolean isRightSideUp = true;
+    private Pipeline currentPipeline;
 
     public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -40,24 +60,32 @@ public class Vision extends StealthSubsystem {
 
         // Pipeline selection based on side facing upwards
         if (Alliance.isRed())
-            setPipeline(RED_RIGHT_PIPELINE);
+            setPipeline(Pipeline.RED_RIGHT_PIPELINE);
         else
-            setPipeline(BLUE_RIGHT_PIPELINE);
+            setPipeline(Pipeline.BLUE_RIGHT_PIPELINE);
 
         botPose = new FilteredPose3D(1); //TODO: tune
     }
 
     public Command track() {
-        return new InstantCommand(limelight::start);
+        return new InstantCommand(() -> {
+            limelight.start();
+            botPose.clear();
+        });
     }
 
-    public void setPipeline(int pipeline) {
-        limelight.pipelineSwitch(pipeline);
+    public void setPipeline(Pipeline pipeline) {
+        limelight.pipelineSwitch(pipeline.pipelineSlot);
         currentPipeline = pipeline;
     }
 
+    public boolean hasPosition() {
+        return botPose.numReadings() > READING_THRESHOLD;
+    }
+
+    // Right side is up if the right side pipeline is being used
     public boolean isRightUp() {
-        return isRightSideUp;
+        return currentPipeline == Pipeline.RED_RIGHT_PIPELINE || currentPipeline == Pipeline.BLUE_RIGHT_PIPELINE;
     }
 
     /*
@@ -70,13 +98,7 @@ public class Vision extends StealthSubsystem {
 
     // Switch pipeline when limelight determines its using the wrong hive state
     private void switchPipeline() {
-        switch (currentPipeline) {
-            case RED_LEFT_PIPELINE: setPipeline(RED_RIGHT_PIPELINE); isRightSideUp = true; break;
-            case RED_RIGHT_PIPELINE: setPipeline(RED_LEFT_PIPELINE); isRightSideUp = false; break;
-            case BLUE_RIGHT_PIPELINE: setPipeline(BLUE_LEFT_PIPELINE); isRightSideUp = false; break;
-            case BLUE_LEFT_PIPELINE: setPipeline(BLUE_RIGHT_PIPELINE); isRightSideUp = true; break;
-            default: break;
-        }
+        setPipeline(currentPipeline.opposite());
     }
 
     // Calculations can be visualized at https://www.desmos.com/calculator/74lsdinv9r
@@ -93,7 +115,7 @@ public class Vision extends StealthSubsystem {
 
         // Designates whether the robot is on the positive or negative side of the hive
         double fieldSideSign =
-            (currentPipeline == RED_RIGHT_PIPELINE || currentPipeline == BLUE_LEFT_PIPELINE) ? -1 : 1;
+            (currentPipeline == Pipeline.RED_RIGHT_PIPELINE || currentPipeline == Pipeline.BLUE_LEFT_PIPELINE) ? -1 : 1;
 
         /*
          *  Calculation from Desmos, with an added  + PIVOT_Y term to account for an off-center axis,
@@ -138,12 +160,11 @@ public class Vision extends StealthSubsystem {
             telemetry.addData("Raw Pose","(%.2f, %.2f, %.2f)", poseResult.x(), poseResult.y(), poseResult.z());
             telemetry.addData("LL Bot Pose Reading","(%.2f, %.2f, %.2f)", botPose.get().x(), botPose.get().y(), botPose.get().z());
 
-            if (botPose.numReadings() > 10) {
+            if (botPose.numReadings() > READING_THRESHOLD) {
                 limelight.stop();
-                botPose.clear();
             }
         }
 
-        telemetry.addData("isRightSideUp", isRightSideUp);
+        telemetry.addData("isRightSideUp", isRightUp());
     }
 }

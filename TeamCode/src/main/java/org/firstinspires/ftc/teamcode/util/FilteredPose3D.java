@@ -38,7 +38,8 @@ public class FilteredPose3D {
         return readings;
     }
 
+    // Prepares FilteredPose3D to be reset
     public void clear() {
-        previous = new Pose3D();
+        readings = 0;
     }
 }

@@ -71,6 +71,14 @@ public class Robot extends StealthSubsystem {
         );
     }
 
+    public Command relocalize() {
+        return sequence(
+            vision.track(),
+            waitUntil(vision::hasPosition),
+            instant(() -> drive.setPose(vision.getPose()))
+        );
+    }
+
     @Override
     public void periodic() {
         Pose robotPose = drive.getPose();

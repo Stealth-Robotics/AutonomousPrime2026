@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class ThreeTipAuto extends Auto {
     private Path startToGardenPath, driveThroughTowerPath, driveToKevinPath, intakeKevinPath, shootKevinPath, intakeBobPath, shootBobPath, driveToStuartPath, intakeStuartPath, shootStuartPath, driveToParkPath, parkPath;
     private Path shootBobSadPath, driveToStuartSadPath;
+    private Path fastGardenPath, fastThroughTowerPath;
 
     @Override
     public void buildPaths() {
@@ -65,7 +66,15 @@ public class ThreeTipAuto extends Auto {
         shootBobSadPath = Paths.line(intakeBob, shootBobSad).constant(shootBobSad);
         driveToStuartSadPath = Paths.curve(shootBobSad, driveToStuartSadControl1, driveToStuartSadControl2, driveToStuartSad).tangent();
 
-        follower.setPose(start);
+        // Poses for fast garden
+        Pose startFast = poseFactory.of(34.8831,6.25,180);
+        Pose gardenFast = poseFactory.of(8.41,6.25,180);
+        fastGardenPath = Paths.line(startFast, gardenFast).constant(startFast)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+        fastThroughTowerPath = Paths.curve(gardenFast, driveThroughTowerControl1, driveThroughTowerControl2, driveThroughTower).tangent();
+
+//        follower.setPose(start);
+        follower.setPose(startFast);
     }
 
     // This is run when the first 3 volleys are successful and 2 tips are achieved
@@ -116,12 +125,14 @@ public class ThreeTipAuto extends Auto {
             robot.shoot(),
 
             // Intake from the garden
-            followPath(startToGardenPath)
+//            followPath(startToGardenPath)
+            followPath(fastGardenPath)
                 .deadlineWith(parametricCommand(0.7, robot.intake.intake())),
             new WaitCommand(500),
 
             // Drive to the other side of the hive
-            followPath(driveThroughTowerPath)
+//            followPath(driveThroughTowerPath)
+            followPath(fastThroughTowerPath)
                 .deadlineWith(parametricCommand(0.1, robot.intake.stop())),
 
             // Shoot volley 2

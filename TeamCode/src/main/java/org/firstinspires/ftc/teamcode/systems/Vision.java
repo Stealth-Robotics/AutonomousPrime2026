@@ -53,6 +53,7 @@ public class Vision extends StealthSubsystem {
     private static final double READING_THRESHOLD = 10; // Number of readings needed for a pose
 
     private Pipeline currentPipeline;
+    private double pitchMagnitude = 0;
 
     public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -64,7 +65,7 @@ public class Vision extends StealthSubsystem {
         else
             setPipeline(Pipeline.BLUE_RIGHT_PIPELINE);
 
-        botPose = new FilteredPose3D(1); //TODO: tune
+        botPose = new FilteredPose3D(0.1); //TODO: tune
     }
 
     public Command track() {
@@ -86,6 +87,11 @@ public class Vision extends StealthSubsystem {
     // Right side is up if the right side pipeline is being used
     public boolean isRightUp() {
         return currentPipeline == Pipeline.RED_RIGHT_PIPELINE || currentPipeline == Pipeline.BLUE_RIGHT_PIPELINE;
+    }
+
+    // Get tilt of hive - useful in auto
+    public double getHiveTilt() {
+        return pitchMagnitude;
     }
 
     /*
@@ -137,7 +143,7 @@ public class Vision extends StealthSubsystem {
 
         if (snapshot != null && snapshot.isValid()) {
             // Used to determine hive state
-            double pitchMagnitude = Math.abs(snapshot.getBotpose().getOrientation().getPitch(AngleUnit.DEGREES));
+            pitchMagnitude = Math.abs(snapshot.getBotpose().getOrientation().getPitch(AngleUnit.DEGREES));
 
             telemetry.addData("pitch mag", pitchMagnitude);
 

@@ -46,4 +46,11 @@ public abstract class Auto extends StealthOpMode {
             new WaitUntilCommand(() -> !follower.following())
         );
     }
+
+    public Command parametricCommand(double t, Command command) {
+        return new SequentialCommandGroup(
+                new WaitUntilCommand(() -> follower.parametricCompletion() > t),
+                command
+        );
+    }
 }

@@ -49,6 +49,18 @@ public abstract class Teleop extends StealthOpMode {
         driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(robot.shoot());
         driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(robot.suck());
 
+        driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
+
+        // Relocalize the robot to a known field reset pose (assumes that the robot is facing forward)
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.FAR_HIVE_CENTER));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
+            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_RIGHT_CORNER));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_HIVE_CENTER));
+        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
+            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_LEFT_CORNER));
+
         // Intake full rumble feedback
         new Trigger(() -> robot.intake.isFull() && driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2)
             .whenActive(new InstantCommand(() -> gamepad1.rumble(1, 1, 300)));
@@ -62,17 +74,8 @@ public abstract class Teleop extends StealthOpMode {
             )
         );
 
-        driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
-
-        // Relocalize the robot to a known field reset pose (assumes that the robot is facing forward)
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
-            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.FAR_HIVE_CENTER));
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT)
-            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_RIGHT_CORNER));
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
-            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_HIVE_CENTER));
-        driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
-            .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_LEFT_CORNER));
+        // Relocalize using vision
+        operatorGamepad.getGamepadButton(GamepadKeys.Button.Y).whenPressed(robot.relocalize());
     }
 
     @TeleOp(name = "Teleop (BLUE)", group = "Blue")

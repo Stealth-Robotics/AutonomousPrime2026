@@ -18,6 +18,18 @@ import org.stealthrobotics.library.Alliance;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Vision extends StealthSubsystem {
+    private final Limelight3A limelight;
+    private final FilteredPose3D botPose;
+
+    private static final double PEDRO_MIDLINE = 70.75; // Represents the midline in pedro coordinates
+    private static final double PIVOT_Y = 70.75; // Hive pivot y in pedro coordinates
+    private static final double PIVOT_Z = 43.95; // Hive pivot height in inches
+    private static final double READING_THRESHOLD = 10; // Number of readings needed for a pose
+
+    private Pipeline currentPipeline;
+
+    private double pitchMagnitude = 0;
+
     public enum Pipeline {
         RED_LEFT_PIPELINE(0),
         RED_RIGHT_PIPELINE(1),
@@ -40,17 +52,6 @@ public class Vision extends StealthSubsystem {
             }
         }
     }
-
-    private final Limelight3A limelight;
-    private final FilteredPose3D botPose;
-
-    private static final double PEDRO_MIDLINE = 70.75; // Represents the midline in pedro coordinates
-    private static final double PIVOT_Y = 70.75; // pivot y in pedro coordinates
-    private static final double PIVOT_Z = 43.95; // pivot height in inches //TODO: Refine
-    private static final double READING_THRESHOLD = 10; // Number of readings needed for a pose
-
-    private Pipeline currentPipeline;
-    private double pitchMagnitude = 0;
 
     public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");

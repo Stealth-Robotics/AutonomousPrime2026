@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.systems;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.InstantCommand;
-import com.arcrobotics.ftclib.command.WaitCommand;
-import com.arcrobotics.ftclib.controller.PIDFController;
 import com.arcrobotics.ftclib.util.MathUtils;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -13,12 +10,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.stealthrobotics.library.Commands;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Shooter extends StealthSubsystem {
-    Telemetry dashboard = FtcDashboard.getInstance().getTelemetry();
     private final DcMotorEx leftShooterMotor;
     private final DcMotorEx rightShooterMotor;
 
@@ -27,23 +21,23 @@ public class Shooter extends StealthSubsystem {
     private final Servo gateServo;
     private final Servo hoodServo;
 
-    private final PIDFController shooterPIDF = new PIDFController(
-        0.0012,
-        0,
-        0.000015,
-        0.00019
-    );
+    private static final double kP_SPINUP = 0.008;
+    private static final double kP_SHOOTING = 0.02;
+    private static final double kV = 0.002158;
+    private static final double kS = 0.6125;
+
+    private boolean shooterReady = false;
 
     private ShooterState state = ShooterState.STOPPED;
 
-    private static final double RPM_TOLERANCE = 30;
+    private static final double RPM_TOLERANCE = 50;
 
-    private static final double SUCK_RPM = -500;
+    private static final double SUCK_RPM = -2000;
 
     private static final double HOOD_MIN_POSITION = 0.55;
     private static final double HOOD_MAX_POSITION = 0.76;
 
-    //Hood angles (0 degrees being a shot vertically straight up)
+    // Hood angle limits (0 degrees being a shot vertically straight up)
     private static final double HOOD_MIN_ANGLE = 3.838;
     private static final double HOOD_MAX_ANGLE = 15.838;
 
@@ -52,10 +46,11 @@ public class Shooter extends StealthSubsystem {
 
     private static final double TICKS_PER_REVOLUTION = 28;
 
-    private double targetRPM = 0, hoodCompensation = 0;
+    private double currentRPM = 0, targetRPM = 0;
 
     public enum ShooterState {
         SHOOTING,
+        SPINUP,
         SUCKING,
         STOPPED
     }
@@ -80,21 +75,12 @@ public class Shooter extends StealthSubsystem {
         hoodServo.setDirection(Servo.Direction.REVERSE);
     }
 
-//    public Command hoodCompensation() {
-//        return Commands.sequence(
-//            new WaitCommand(300),
-//            new InstantCommand(() -> hoodCompensation += 0.01),
-//            new WaitCommand(100),
-//            new InstantCommand(() -> hoodCompensation += 0.01),
-//            new WaitCommand(100),
-//            new InstantCommand(() -> hoodCompensation += 0.01),
-//            new WaitCommand(100),
-//            new InstantCommand(() -> hoodCompensation = 0)
-//        );
-//    }
-
     public Command runShooter() {
         return new InstantCommand(() -> state = ShooterState.SHOOTING);
+    }
+
+    public Command spinupShooter() {
+        return new InstantCommand(() -> state = ShooterState.SPINUP);
     }
 
     public Command suck() {
@@ -118,7 +104,7 @@ public class Shooter extends StealthSubsystem {
     }
 
     public void update(double rpm, double hoodAngle) {
-        targetRPM = rpm;
+        targetRPM = (state.equals(ShooterState.SUCKING)) ? SUCK_RPM : rpm;
 
         double angle = Math.max(HOOD_MIN_ANGLE, Math.min(HOOD_MAX_ANGLE, hoodAngle));
 
@@ -127,11 +113,11 @@ public class Shooter extends StealthSubsystem {
             (HOOD_MAX_ANGLE - HOOD_MIN_ANGLE) *
             (HOOD_MAX_POSITION - HOOD_MIN_POSITION);
 
-        hoodServo.setPosition(MathUtils.clamp(servoPosition + hoodCompensation, HOOD_MIN_POSITION, HOOD_MAX_POSITION));
+        hoodServo.setPosition(MathUtils.clamp(servoPosition, HOOD_MIN_POSITION, HOOD_MAX_POSITION));
     }
 
     public boolean atTargetRPM() {
-        return Math.abs(getCurrentRPM() - targetRPM) < RPM_TOLERANCE;
+        return Math.abs(currentRPM - targetRPM) < RPM_TOLERANCE;
     }
 
     private double getCurrentRPM() {
@@ -140,26 +126,29 @@ public class Shooter extends StealthSubsystem {
 
     @Override
     public void periodic() {
-        double currentRPM = getCurrentRPM();
+        currentRPM = getCurrentRPM();
 
         if (!state.equals(ShooterState.STOPPED)) {
-            double calculatedPower =
-                shooterPIDF.calculate(currentRPM, state.equals(ShooterState.SUCKING) ? SUCK_RPM : targetRPM);
+            double batteryVoltage = voltageSensor.getVoltage();
+            double error = targetRPM - currentRPM;
 
-            //Normalize the output to 12V even when the battery voltage is higher
-            calculatedPower *= 12.0 / voltageSensor.getVoltage();
+            if (atTargetRPM() && state.equals(ShooterState.SHOOTING))
+                shooterReady = true;
 
-            leftShooterMotor.setPower(calculatedPower);
-            rightShooterMotor.setPower(calculatedPower);
+            double kP = shooterReady ? kP_SHOOTING : kP_SPINUP;
+
+            double feedforwardVolts = kS + (kV * targetRPM);
+            double outputVolts = feedforwardVolts + (kP * error);
+            double motorPower = MathUtils.clamp(outputVolts / batteryVoltage, -1, 1);
+
+            leftShooterMotor.setPower(motorPower);
+            rightShooterMotor.setPower(motorPower);
         }
         else {
-            shooterPIDF.reset();
+            shooterReady = false;
 
             leftShooterMotor.setPower(0);
             rightShooterMotor.setPower(0);
         }
-        dashboard.addData("RPM Setpoint", shooterPIDF.getSetPoint());
-        dashboard.addData("RPM", currentRPM);
-        dashboard.update();
     }
 }

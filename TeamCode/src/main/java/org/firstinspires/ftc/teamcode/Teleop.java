@@ -1,20 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.command.ConditionalCommand;
-import com.arcrobotics.ftclib.command.InstantCommand;
-import com.arcrobotics.ftclib.command.SelectCommand;
-import com.arcrobotics.ftclib.command.button.Trigger;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.systems.Drive;
 import org.firstinspires.ftc.teamcode.systems.Shooter;
+import org.stealthrobotics.library.Commands;
 import org.stealthrobotics.library.opmodes.StealthOpMode;
-
-import java.util.Map;
 
 public abstract class Teleop extends StealthOpMode {
     private Robot robot;
@@ -40,15 +34,9 @@ public abstract class Teleop extends StealthOpMode {
         robot.shooter.closeGate().schedule();
     }
 
-    @Override
-    public void end() {
-    }
-
     private void configureBindings() {
         driverGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(robot.shoot());
         driverGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(robot.suck());
-
-        driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
 
         // Relocalize the robot to a known field reset pose (assumes that the robot is facing forward)
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
@@ -60,21 +48,20 @@ public abstract class Teleop extends StealthOpMode {
         driverGamepad.getGamepadButton(GamepadKeys.Button.DPAD_LEFT)
             .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_LEFT_CORNER));
 
-        // Intake full rumble feedback
-        new Trigger(() -> robot.intake.isFull() && driverGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2)
-            .whenActive(new InstantCommand(() -> gamepad1.rumble(1, 1, 300)));
+        operatorGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
 
         // Spinup
         operatorGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
             new ConditionalCommand(
-                robot.shooter.runShooter(),
-                robot.shooter.stopShooter(),
+                robot.shooter.spinupShooter(),
+                new ConditionalCommand(
+                    robot.shooter.stopShooter(),
+                    Commands.none(),
+                    () -> robot.shooter.getState().equals(Shooter.ShooterState.SPINUP)
+                ),
                 () -> robot.shooter.getState().equals(Shooter.ShooterState.STOPPED)
             )
         );
-
-        // Relocalize using vision
-        operatorGamepad.getGamepadButton(GamepadKeys.Button.Y).whenPressed(robot.relocalize());
     }
 
     @TeleOp(name = "Teleop (BLUE)", group = "Blue")

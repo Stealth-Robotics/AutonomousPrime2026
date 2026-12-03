@@ -7,29 +7,14 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Intake extends StealthSubsystem {
     private final DcMotorEx intakeMotor;
     private final Servo harvesterServo;
-
-    private final DistanceSensor distanceSensor;
-
-    private static final long SENSOR_UPDATE_INTERVAL = 100;
-
-    private volatile double distance = Double.NaN;
-    private volatile boolean running = false;
-
-    private static final double FULL_DISTANCE = 3.0;
-    private static final int FULL_DEBOUNCE_TIME_MS = 200;
-
-    private long belowThresholdSince = 0;
-    private volatile boolean isFull = false;
 
     private static final double HARVESTER_UP_POSITION = 0.1;
     private static final double HARVESTER_DOWN_POSITION = 0.92;
@@ -44,7 +29,6 @@ public class Intake extends StealthSubsystem {
     public Intake(HardwareMap h) {
         intakeMotor = h.get(DcMotorEx.class, "intake");
         harvesterServo = h.get(Servo.class, "harvester");
-        distanceSensor = h.get(DistanceSensor.class, "distance");
 
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -63,30 +47,12 @@ public class Intake extends StealthSubsystem {
         });
     }
 
-    public boolean isFull() {
-        if (Double.isNaN(distance) || distance >= FULL_DISTANCE) {
-            belowThresholdSince = 0;
-            isFull = false;
-            return false;
-        }
-
-        if (belowThresholdSince == 0) {
-            belowThresholdSince = System.nanoTime();
-        }
-
-        if (System.nanoTime() - belowThresholdSince >= (FULL_DEBOUNCE_TIME_MS * 1E6)) {
-            isFull = true;
-        }
-
-        return isFull;
-    }
-
     public Command intake() {
         return instant(() -> intakeMotor.setPower(1));
     }
 
     public Command transfer() {
-        return instant(() -> intakeMotor.setPower(0.8));
+        return instant(() -> intakeMotor.setPower(0.7));
     }
 
     public Command outtake() {

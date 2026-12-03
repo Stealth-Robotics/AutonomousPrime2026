@@ -26,7 +26,7 @@ public class Robot extends StealthSubsystem {
     public final Intake intake;
     public final Shooter shooter;
     public final Turret turret;
-    public final Vision vision;
+//    public final Vision vision;
 
     private final ShotCalculator shotCalculator;
     private final LoopTimeTracker loopTimeTracker;
@@ -39,7 +39,7 @@ public class Robot extends StealthSubsystem {
         intake = new Intake(h);
         shooter = new Shooter(h);
         turret = new Turret(h);
-        vision = new Vision(h);
+//        vision = new Vision(h);
 
         shotCalculator = new ShotCalculator();
         loopTimeTracker = new LoopTimeTracker();
@@ -48,7 +48,7 @@ public class Robot extends StealthSubsystem {
     public Command shoot() {
         return sequence(
             shooter.runShooter(),
-            waitUntil(shooter::atTargetRPM).withTimeout(1500),
+            waitUntil(shooter::atTargetRPM).withTimeout(2000),
             waitUntil(() -> !turret.isWrapping()),
             shooter.openGate(),
             intake.transfer(),
@@ -64,20 +64,22 @@ public class Robot extends StealthSubsystem {
             shooter.openGate(),
             intake.outtake(),
             shooter.suck(),
-            waitSeconds(200),
+            waitSeconds(100),
+            intake.outtake(),
+            waitSeconds(20),
             shooter.closeGate(),
             intake.stop(),
             shooter.stopShooter()
         );
     }
 
-    public Command relocalize() {
-        return sequence(
-            vision.track(),
-            waitUntil(vision::hasPosition),
-            instant(() -> drive.setPose(vision.getPose()))
-        );
-    }
+//    public Command relocalize() {
+//        return sequence(
+//            vision.track(),
+//            waitUntil(vision::hasPosition),
+//            instant(() -> drive.setPose(vision.getPose()))
+//        );
+//    }
 
     @Override
     public void periodic() {
@@ -90,7 +92,7 @@ public class Robot extends StealthSubsystem {
         turret.update(shotValues.turretAngle, shotValues.turretVelocity);
         shooter.update(shotValues.rpm, shotValues.hoodAngle);
 
-        vision.updateHeading(robotPose.heading());
+//        vision.updateHeading(robotPose.heading());
 
         loopTimeTracker.update();
 

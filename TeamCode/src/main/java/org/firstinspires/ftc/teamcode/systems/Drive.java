@@ -49,8 +49,8 @@ public class Drive extends StealthSubsystem {
     }
 
     public Drive(HardwareMap h) {
-        GoBildaPinpointDriver pp = h.get(GoBildaPinpointDriver.class, "pinpoint");
-        pp.setYawScalar(1);
+//        GoBildaPinpointDriver pp = h.get(GoBildaPinpointDriver.class, "pinpoint");
+//        pp.setYawScalar(1);
 
         follower = Constants.create(h);
     }
@@ -64,14 +64,10 @@ public class Drive extends StealthSubsystem {
             double xInput = gamepad.getLeftX() * (Alliance.isRed() ? -1 : 1);
             double rotInput = -gamepad.getRightX();
 
-            yInput = Math.pow(yInput, 2) * Math.signum(yInput);
-            xInput = Math.pow(xInput, 2) * Math.signum(xInput);
-            rotInput = Math.pow(rotInput, 2) * Math.signum(rotInput);
-
             follower.manual(ManualDrive.fieldCentric(
-                yInput,
-                xInput,
-                rotInput,
+                Math.pow(yInput, 2) * Math.signum(yInput),
+                Math.pow(xInput, 2) * Math.signum(xInput),
+                Math.pow(rotInput, 3) * Math.signum(rotInput),
                 follower.pose().heading()
             ));
         });

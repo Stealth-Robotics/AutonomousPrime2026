@@ -31,8 +31,6 @@ public class Intake extends StealthSubsystem {
     private long belowThresholdSince = 0;
     private volatile boolean isFull = false;
 
-    private Thread sensorThread;
-
     private static final double HARVESTER_UP_POSITION = 0.1;
     private static final double HARVESTER_DOWN_POSITION = 0.92;
 
@@ -51,8 +49,6 @@ public class Intake extends StealthSubsystem {
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-        startSensorThread();
     }
 
     public Command teleopIntakeDefaultCommand(GamepadEx gamepad) {
@@ -65,32 +61,6 @@ public class Intake extends StealthSubsystem {
             else
                 intakeMotor.setPower(0);
         });
-    }
-
-    private synchronized void startSensorThread() {
-        if (running) return;
-
-        running = true;
-
-        sensorThread = new Thread(() -> {
-            while (running && !Thread.currentThread().isInterrupted()) {
-                try {
-                    distance = distanceSensor.getDistance(DistanceUnit.INCH);
-                } catch (Exception e) {
-                    distance = Double.NaN;
-                }
-
-                try {
-                    Thread.sleep(SENSOR_UPDATE_INTERVAL);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        });
-
-        sensorThread.setName("DistanceSensorThread");
-        sensorThread.setDaemon(true);
-        sensorThread.start();
     }
 
     public boolean isFull() {
@@ -111,16 +81,12 @@ public class Intake extends StealthSubsystem {
         return isFull;
     }
 
-    public void stopSensorThread() {
-        running = false;
-
-        if (sensorThread != null) {
-            sensorThread.interrupt();
-        }
-    }
-
     public Command intake() {
         return instant(() -> intakeMotor.setPower(1));
+    }
+
+    public Command transfer() {
+        return instant(() -> intakeMotor.setPower(0.8));
     }
 
     public Command outtake() {

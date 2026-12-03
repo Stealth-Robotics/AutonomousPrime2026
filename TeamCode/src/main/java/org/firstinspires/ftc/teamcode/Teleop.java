@@ -42,7 +42,6 @@ public abstract class Teleop extends StealthOpMode {
 
     @Override
     public void end() {
-        robot.intake.stopSensorThread();
     }
 
     private void configureBindings() {

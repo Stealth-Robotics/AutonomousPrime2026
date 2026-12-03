@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.systems;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.arcrobotics.ftclib.command.Command;
 import com.arcrobotics.ftclib.command.InstantCommand;
 import com.arcrobotics.ftclib.command.WaitCommand;
@@ -12,10 +13,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.stealthrobotics.library.Commands;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Shooter extends StealthSubsystem {
+    Telemetry dashboard = FtcDashboard.getInstance().getTelemetry();
     private final DcMotorEx leftShooterMotor;
     private final DcMotorEx rightShooterMotor;
 
@@ -25,9 +28,9 @@ public class Shooter extends StealthSubsystem {
     private final Servo hoodServo;
 
     private final PIDFController shooterPIDF = new PIDFController(
-        0.001,
+        0.0012,
         0,
-        0.00001,
+        0.000015,
         0.00019
     );
 
@@ -155,5 +158,8 @@ public class Shooter extends StealthSubsystem {
             leftShooterMotor.setPower(0);
             rightShooterMotor.setPower(0);
         }
+        dashboard.addData("RPM Setpoint", shooterPIDF.getSetPoint());
+        dashboard.addData("RPM", currentRPM);
+        dashboard.update();
     }
 }

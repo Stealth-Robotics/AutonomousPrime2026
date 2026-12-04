@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.stealthrobotics.library.Commands.sequence;
 
 import com.arcrobotics.ftclib.command.Command;
-import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
@@ -13,60 +12,101 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public abstract class TwoTipAuto extends Auto {
-    private Path driveToGardenPath, intakeGardenPath, leaveGardenPath, path4, driveToOtherSidePath, driveToFlowerPath,
-    intakeFlowerPath, backAwayPath, goToShootPath, goToOtherFlowerPath, intakeFlower2Path, driveToShootPath, alignPath,
-    parkPath, driveToShootPathMiss, alignPathMiss, parkPathMiss;
+    private Path startToGardenPath, driveThroughTowerPath, driveToBobPath, intakeBobPath, shootBobPath, driveToStuartPath, intakeStuartPath, shootStuartPath, driveToParkPath, parkPath;
+    private Path shootBobSadPath, driveToStuartSadPath;
+    private Path fastGardenPath, fastThroughTowerPath;
 
     @Override
     public void buildPaths() {
-        Pose start = poseFactory.of(52.5, 8.4, -90);
-        Pose driveToGarden = poseFactory.of(6.2387, 15.1752, -90);
-        Pose intakeGarden = poseFactory.of(6.1236, 8.0792, -90);
-        Pose leaveGarden = poseFactory.of(5.8838, 16.1962, -90);
-        Pose point4 = poseFactory.of(61.326, 30.8467, -90);
-        Pose driveToOtherSide = poseFactory.of(61.0353, 122.123, -90);
-        Pose driveToFlowerStart = poseFactory.of(61.0353, 122.123, -90);
-        Pose driveToFlower = poseFactory.of(50.7339, 112.5663, 90);
-        Pose intakeFlower = poseFactory.of(50.8224, 125.2585, 90);
-        Pose backAway = poseFactory.of(61.3791, 111.2058, 90);
-        Pose goToShoot = poseFactory.of(61.1765, 124.0658, 90);
-        Pose goToOtherFlower = poseFactory.of(27.044, 46.8957, -178.8186);
-        Pose goToOtherFlowerControl1 = poseFactory.of(33.437, 102.8243, 0);
-        Pose goToOtherFlowerControl2 = poseFactory.of(5.8004, 46.4577, 0);
-        Pose intakeFlower2 = poseFactory.of(14.7588, 46.8197, 180);
-        Pose driveToShoot = poseFactory.of(35.6489, 109.8059, -90.3636);
-        Pose driveToShootControl1 = poseFactory.of(35.2061, 40.0451, 0);
-        Pose align = poseFactory.of(45.6687, 126.374, -90);
-        Pose park = poseFactory.of(13.3864, 89.5597, -90);
-        Pose parkControl1 = poseFactory.of(42.4706, 93.8973, 0);
-        Pose shootPose2 = poseFactory.of(43.69, 17.09, 90);
-        Pose alignPose2 = poseFactory.of(50.36, 9.88, 90);
-        Pose parkControl2 = poseFactory.of(22.16, 41.3, 90);
-        Pose parkPose2 = poseFactory.of(10.96, 91.43, 90);
+        Pose start = poseFactory.of(52.5, 8.414, -90);
+        Pose startToGarden = poseFactory.of(6.75, 9.0, -90);
+        Pose startToGardenControl1 = poseFactory.of(16.1244, 37.5375, 0);
+        Pose driveThroughTower = poseFactory.of(59.2771, 126.3834, -90);
+        Pose driveThroughTowerControl1 = poseFactory.of(66.1123, 16.7182, 0);
+        Pose driveThroughTowerControl2 = poseFactory.of(58.9547, 29.606, 0);
+        Pose intakeBobStart = poseFactory.of(46, 114, 90);
+        Pose intakeBob = poseFactory.of(46, 131, 90);
+        Pose shootBob = poseFactory.of(28.9082, 11.4035, 94.0322);
+        Pose shootBobControl1 = poseFactory.of(47.7354, 111.638, 0);
+        Pose shootBobControl2 = poseFactory.of(22.2679, 105.605, 0);
+        Pose driveToStuartStart = poseFactory.of(28.9082, 11.4035, 90);
+        Pose driveToStuart = poseFactory.of(18.0971, 48, 180);
+        Pose intakeStuart = poseFactory.of(12.289, 48, 180);
+        Pose shootStuartStart = poseFactory.of(12.289, 48, 180);
+        Pose shootStuart = poseFactory.of(37.8786, 11.9336, 90);
+        Pose driveToPark = poseFactory.of(8.0819, 75.8045, 0);
+        Pose park = poseFactory.of(7.761, 90.9147, 0);
 
-        driveToGardenPath = Paths.line(start, driveToGarden).linear(start, driveToGarden);
-        intakeGardenPath = Paths.line(driveToGarden, intakeGarden).constant(intakeGarden)
-            .with(Constants.foresightConfig.maxPathSpeed.at(0.2));
-        leaveGardenPath = Paths.line(intakeGarden, leaveGarden).constant(leaveGarden);
-        path4 = Paths.line(leaveGarden, point4).constant(point4)
-            .with(Constants.foresightConfig.maxPathSpeed.at(0.8));
-        driveToOtherSidePath = Paths.line(point4, driveToOtherSide).constant(driveToOtherSide)
-            .with(Constants.foresightConfig.maxPathSpeed.at(0.6));
-        driveToFlowerPath = Paths.line(driveToFlowerStart, driveToFlower).linear(driveToFlowerStart, driveToFlower);
-        intakeFlowerPath = Paths.line(driveToFlower, intakeFlower).constant(intakeFlower);
-        backAwayPath = Paths.line(intakeFlower, backAway).reverseTangent();
-        goToShootPath = Paths.line(backAway, goToShoot).constant(goToShoot);
-        goToOtherFlowerPath = Paths.curve(goToShoot, goToOtherFlowerControl1, goToOtherFlowerControl2, goToOtherFlower).reverseTangent();
-        intakeFlower2Path = Paths.line(goToOtherFlower, intakeFlower2).constant(intakeFlower2);
-        driveToShootPath = Paths.curve(intakeFlower2, driveToShootControl1, driveToShoot).reverseTangent();
-        alignPath = Paths.line(driveToShoot, align).constant(align);
-        parkPath = Paths.curve(align, parkControl1, park).constant(park);
-        driveToShootPathMiss = Paths.line(intakeFlower2, shootPose2).linear(intakeFlower2, shootPose2);
-        alignPathMiss = Paths.line(shootPose2, alignPose2).linear(shootPose2, alignPose2);
-        parkPathMiss = Paths.curve(alignPose2, parkControl2, parkPose2).linear(alignPose2, parkPose2);
+        startToGardenPath = Paths.curve(start, startToGardenControl1, startToGarden).constant(startToGarden)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.8));
+        driveThroughTowerPath = Paths.curve(startToGarden, driveThroughTowerControl1, driveThroughTowerControl2, driveThroughTower).constant(driveThroughTower);
+        driveToBobPath = Paths.line(driveThroughTower, intakeBobStart).linear(driveThroughTower, intakeBobStart);
+        intakeBobPath = Paths.line(intakeBobStart, intakeBob).linear(intakeBobStart, intakeBob)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        shootBobPath = Paths.curve(intakeBob, shootBobControl1, shootBobControl2, shootBob).reverseTangent();
+        driveToStuartPath = Paths.line(driveToStuartStart, driveToStuart).linear(driveToStuartStart, driveToStuart);
+        intakeStuartPath = Paths.line(driveToStuart, intakeStuart).constant(intakeStuart)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        shootStuartPath = Paths.line(shootStuartStart, shootStuart).linear(shootStuartStart, shootStuart);
+        driveToParkPath = Paths.line(shootStuart, driveToPark).linear(shootStuart, driveToPark);
+        parkPath = Paths.line(driveToPark, park).constant(park)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.4));
 
+        // Poses for missed volleys
+        Pose shootBobSad = poseFactory.of(43.5175, 123.6951, 90);
+        Pose driveToStuartSad = poseFactory.of(22.3614, 46.7562, 178.4381);
+        Pose driveToStuartSadControl1 = poseFactory.of(22.2679, 105.605, 0);
+        Pose driveToStuartSadControl2 = poseFactory.of(44.1413, 46.1623, 0);
+
+        // Paths for missed volleys
+        shootBobSadPath = Paths.line(intakeBob, shootBobSad).constant(shootBobSad);
+        driveToStuartSadPath = Paths.curve(shootBobSad, driveToStuartSadControl1, driveToStuartSadControl2, driveToStuartSad).tangent();
+
+        // Poses for fast garden
+        Pose startFast = poseFactory.of(34.8831,6.25,180);
+        Pose gardenFast = poseFactory.of(8.41,6.25,180);
+        fastGardenPath = Paths.line(startFast, gardenFast).constant(startFast)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+        fastThroughTowerPath = Paths.curve(gardenFast, driveThroughTowerControl1, driveThroughTowerControl2, driveThroughTower).tangent();
 
         follower.setPose(start);
+//        follower.setPose(startFast);
+    }
+
+    // This is run when the first 3 volleys are successful and 2 tips are achieved
+    public Command successfulShots() {
+        return sequence(
+                // Drive across field to shoot
+                followPath(shootBobPath)
+                        .alongWith(parametricCommand(0.6, robot.intake.stop()))
+                        .alongWith(parametricCommand(0.2, robot.intake.raiseHarvester())),
+
+                // Shoot volley 4
+                new WaitCommand(500),
+                robot.shoot(),
+
+                // Drive to near flower
+                robot.intake.lowerHarvester(),
+                followPath(driveToStuartPath),
+                robot.intake.intake()
+        );
+    }
+
+    // This is run if the hive doesn't begin tipping after 3rd volley
+    public Command missedShots() {
+        return sequence(
+                // Drive to near shooting pose
+                followPath(shootBobSadPath),
+                robot.intake.stop(),
+
+                // Shoot volley 4
+                new WaitCommand(500),
+                robot.shoot(),
+
+                // Drive to near flower
+                followPath(driveToStuartSadPath),
+                robot.intake.intake()
+        );
     }
 
     @Override
@@ -76,92 +116,55 @@ public abstract class TwoTipAuto extends Auto {
             robot.intake.raiseHarvester(),
             robot.shooter.closeGate(),
 
-            // Shoot preloaded 4 pollen
+            // Shoot volley 1
             new WaitCommand(500),
             robot.shoot(),
 
-            // Garden intaking
-            followPath(driveToGardenPath),
+            // Intake from the garden
+            followPath(startToGardenPath, 2500)
+                    .alongWith(parametricCommand(0.7, robot.intake.intake())),
+            new WaitCommand(500),
+
+            // Drive to the other side of the hive
+            followPath(driveThroughTowerPath)
+                    .alongWith(parametricCommand(0.3, robot.intake.stop())),
+
+            // Shoot volley 2
+            new WaitCommand(500),
+            robot.intake.lowerHarvester(),
+            robot.shoot(),
+
+            // Intake from flower
+            followPath(driveToBobPath),
             robot.intake.intake(),
-            followPath(intakeGardenPath, 500),
-            new WaitCommand(250),
-            followPath(leaveGardenPath),
-            new WaitCommand(250),
-            followPath(intakeGardenPath, 500),
-            new WaitCommand(250),
-            followPath(leaveGardenPath),
-            new WaitCommand(250),
-            robot.intake.stop(),
-
-            // Drive to other side of hive
-            followPath(path4),
-            followPath(driveToOtherSidePath),
-
-            // Score 4 pollen
+            followPath(intakeBobPath, 1000),
             new WaitCommand(500),
-            robot.shoot(),
+
+            // Proceed with actions given all shots were made
+            /// READ CAMERA STREAM
+//                successfulShots(),
+            missedShots(),
 
             // Intake from near flower
-            followPath(driveToFlowerPath),
-            robot.intake.lowerHarvester(),
-            robot.intake.intake(),
+            followPath(intakeStuartPath, 1000),
             new WaitCommand(500),
-            followPath(intakeFlowerPath, 1000),
 
-            // Score 4 pollen
-            new WaitCommand(500),
-            followPath(backAwayPath),
-            robot.intake.raiseHarvester(),
-            new WaitCommand(500),
-            followPath(goToShootPath),
+            // Drive to shooting location
+            followPath(shootStuartPath)
+                    .alongWith(parametricCommand(0.6, robot.intake.stop()))
+                    .alongWith(parametricCommand(0.3, robot.intake.raiseHarvester())),
+
+            // Shoot volley 5
             new WaitCommand(500),
             robot.shoot(),
 
-            // Go get other flower
-            followPath(goToOtherFlowerPath),
-            robot.vision.track(),
-            robot.intake.lowerHarvester(),
-            robot.intake.intake(),
-            new WaitCommand(500),
-            followPath(intakeFlower2Path, 1000),
-            new WaitCommand(500),
-
-            new ConditionalCommand(
-                    madePath(),
-                    missedPath(),
-                    robot.vision::isRightUp
-            )
-        );
-    }
-    public Command missedPath() {
-        return sequence(
-            // Shoot final 4 pollen
-            followPath(driveToShootPath),
-            robot.intake.raiseHarvester(),
-            followPath(alignPath),
-            robot.shoot(),
-
-            //Park
+            followPath(driveToParkPath),
             followPath(parkPath)
         );
     }
-
-    public Command madePath() {
-        return sequence(
-            // Shoot final 4 pollen
-            followPath(driveToShootPathMiss),
-            robot.intake.raiseHarvester(),
-            followPath(alignPathMiss),
-            robot.shoot(),
-
-            //Park
-            followPath(parkPathMiss)
-        );
-    }
-
-    @Autonomous(name = "Two Tip Auto (Blue)", group = "Blue")
+    @Autonomous(name = "Two Tip Auto d (Blue)", group = "Blue")
     public static class BlueAuto extends TwoTipAuto { }
 
-    @Autonomous(name = "Two Tip Auto (Red)", group = "Red")
+    @Autonomous(name = "Two Tip Auto d (Red)", group = "Red")
     public static class RedAuto extends TwoTipAuto { }
 }

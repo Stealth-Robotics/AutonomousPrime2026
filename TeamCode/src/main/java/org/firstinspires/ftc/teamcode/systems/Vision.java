@@ -63,7 +63,6 @@ public class Vision extends StealthSubsystem {
 
     // Right side is up if the right side pipeline is being used
     public boolean isRightUp() {
-        limelight.stop();
         return currentPipeline == Pipeline.RED_RIGHT_PIPELINE || currentPipeline == Pipeline.BLUE_RIGHT_PIPELINE;
     }
 
@@ -102,5 +101,6 @@ public class Vision extends StealthSubsystem {
 
         telemetry.addData("Hive Cell Up", isRightUp() ? "Right" : "Left");
         telemetry.addData("useRight", useRight());
+        telemetry.addData("tilt", pitchMagnitude);
     }
 }

@@ -26,7 +26,7 @@ public class Robot extends StealthSubsystem {
     public final Intake intake;
     public final Shooter shooter;
     public final Turret turret;
-    public final Vision vision;
+//    public final Vision vision;
 
     private final ShotCalculator shotCalculator;
     private final LoopTimeTracker loopTimeTracker;
@@ -39,7 +39,7 @@ public class Robot extends StealthSubsystem {
         intake = new Intake(h);
         shooter = new Shooter(h);
         turret = new Turret(h);
-        vision = new Vision(h);
+//        vision = new Vision(h);
 
         shotCalculator = new ShotCalculator();
         loopTimeTracker = new LoopTimeTracker();

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.autos;
 import static org.stealthrobotics.library.Commands.sequence;
 
 import com.arcrobotics.ftclib.command.Command;
+import com.arcrobotics.ftclib.command.ConditionalCommand;
 import com.arcrobotics.ftclib.command.WaitCommand;
 import com.pedropathing.api.Paths;
 import com.pedropathing.math.Pose;
@@ -14,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public abstract class TwoTipAuto extends Auto {
     private Path driveToGardenPath, intakeGardenPath, leaveGardenPath, path4, driveToOtherSidePath, driveToFlowerPath,
     intakeFlowerPath, backAwayPath, goToShootPath, goToOtherFlowerPath, intakeFlower2Path, driveToShootPath, alignPath,
-    parkPath;
+    parkPath, driveToShootPathMiss, alignPathMiss, parkPathMiss;
 
     @Override
     public void buildPaths() {
@@ -38,6 +39,10 @@ public abstract class TwoTipAuto extends Auto {
         Pose align = poseFactory.of(45.6687, 126.374, -90);
         Pose park = poseFactory.of(13.3864, 89.5597, -90);
         Pose parkControl1 = poseFactory.of(42.4706, 93.8973, 0);
+        Pose shootPose2 = poseFactory.of(43.69, 17.09, 90);
+        Pose alignPose2 = poseFactory.of(50.36, 9.88, 90);
+        Pose parkControl2 = poseFactory.of(22.16, 41.3, 90);
+        Pose parkPose2 = poseFactory.of(10.96, 91.43, 90);
 
         driveToGardenPath = Paths.line(start, driveToGarden).linear(start, driveToGarden);
         intakeGardenPath = Paths.line(driveToGarden, intakeGarden).constant(intakeGarden)
@@ -56,6 +61,10 @@ public abstract class TwoTipAuto extends Auto {
         driveToShootPath = Paths.curve(intakeFlower2, driveToShootControl1, driveToShoot).reverseTangent();
         alignPath = Paths.line(driveToShoot, align).constant(align);
         parkPath = Paths.curve(align, parkControl1, park).constant(park);
+        driveToShootPathMiss = Paths.line(intakeFlower2, shootPose2).linear(intakeFlower2, shootPose2);
+        alignPathMiss = Paths.line(shootPose2, alignPose2).linear(shootPose2, alignPose2);
+        parkPathMiss = Paths.curve(alignPose2, parkControl2, parkPose2).linear(alignPose2, parkPose2);
+
 
         follower.setPose(start);
     }
@@ -110,12 +119,22 @@ public abstract class TwoTipAuto extends Auto {
 
             // Go get other flower
             followPath(goToOtherFlowerPath),
+            robot.vision.track(),
             robot.intake.lowerHarvester(),
             robot.intake.intake(),
             new WaitCommand(500),
             followPath(intakeFlower2Path, 1000),
             new WaitCommand(500),
 
+            new ConditionalCommand(
+                    madePath(),
+                    missedPath(),
+                    robot.vision::isRightUp
+            )
+        );
+    }
+    public Command missedPath() {
+        return sequence(
             // Shoot final 4 pollen
             followPath(driveToShootPath),
             robot.intake.raiseHarvester(),
@@ -124,6 +143,19 @@ public abstract class TwoTipAuto extends Auto {
 
             //Park
             followPath(parkPath)
+        );
+    }
+
+    public Command madePath() {
+        return sequence(
+            // Shoot final 4 pollen
+            followPath(driveToShootPathMiss),
+            robot.intake.raiseHarvester(),
+            followPath(alignPathMiss),
+            robot.shoot(),
+
+            //Park
+            followPath(parkPathMiss)
         );
     }
 

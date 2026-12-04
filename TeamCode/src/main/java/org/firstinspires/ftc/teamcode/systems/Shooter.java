@@ -21,8 +21,8 @@ public class Shooter extends StealthSubsystem {
     private final Servo gateServo;
     private final Servo hoodServo;
 
-    private static final double kP_SPINUP = 0.005;
-    private static final double kP_SHOOTING = 0.03;
+    private static final double kP_SPINUP = 0.008;
+    private static final double kP_SHOOTING = 0.018;
     private static final double kV = 0.002158;
     private static final double kS = 0.6125;
 
@@ -30,7 +30,7 @@ public class Shooter extends StealthSubsystem {
 
     private ShooterState state = ShooterState.STOPPED;
 
-    private static final double RPM_TOLERANCE = 50;
+    private static final double RPM_TOLERANCE = 30;
 
     private static final double SUCK_RPM = -2000;
 

@@ -12,8 +12,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public abstract class TwoTipAuto extends Auto {
-    private Path startToGardenPath, driveThroughTowerPath, driveToBobPath, intakeBobPath, shootBobPath, driveToStuartPath, intakeStuartPath, shootStuartPath, driveToParkPath, parkPath;
-    private Path shootBobSadPath, driveToStuartSadPath;
+    private Path startToGardenPath, driveThroughTowerPath, driveToBobPath, intakeBobPath, bobOut1, bobIn1, shootBobPath, driveToStuartPath, intakeStuartPath, stuartOut1, stuartIn1,
+            shootStuartPath, driveToParkPath, parkPath, shootBobSadPath, driveToStuartSadPath;
     private Path fastGardenPath, fastThroughTowerPath;
 
     @Override
@@ -25,17 +25,19 @@ public abstract class TwoTipAuto extends Auto {
         Pose driveThroughTowerControl1 = poseFactory.of(66.1123, 16.7182, 0);
         Pose driveThroughTowerControl2 = poseFactory.of(58.9547, 29.606, 0);
         Pose intakeBobStart = poseFactory.of(46, 114, 90);
-        Pose intakeBob = poseFactory.of(46, 131, 90);
+        Pose intakeBob = poseFactory.of(46, 128, 90);
+        Pose intakeBob2 = poseFactory.of(46, 124, 90);
         Pose shootBob = poseFactory.of(28.9082, 11.4035, 94.0322);
         Pose shootBobControl1 = poseFactory.of(47.7354, 111.638, 0);
         Pose shootBobControl2 = poseFactory.of(22.2679, 105.605, 0);
         Pose driveToStuartStart = poseFactory.of(28.9082, 11.4035, 90);
-        Pose driveToStuart = poseFactory.of(18.0971, 48, 180);
-        Pose intakeStuart = poseFactory.of(12.289, 48, 180);
+        Pose driveToStuart = poseFactory.of(18.0971, 46, 180);
+        Pose intakeStuart = poseFactory.of(13, 48, 180);
+        Pose intakeStuart2 = poseFactory.of(17, 48, 180);
         Pose shootStuartStart = poseFactory.of(12.289, 48, 180);
-        Pose shootStuart = poseFactory.of(37.8786, 11.9336, 90);
-        Pose driveToPark = poseFactory.of(8.0819, 75.8045, 0);
-        Pose park = poseFactory.of(7.761, 90.9147, 0);
+        Pose shootStuart = poseFactory.of(37.8786, 121.66, -90);
+        Pose driveToPark = poseFactory.of(27.25, 88, 0);
+        Pose park = poseFactory.of(10, 90, 0);
 
         startToGardenPath = Paths.curve(start, startToGardenControl1, startToGarden).constant(startToGarden)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.8));
@@ -43,10 +45,18 @@ public abstract class TwoTipAuto extends Auto {
         driveToBobPath = Paths.line(driveThroughTower, intakeBobStart).linear(driveThroughTower, intakeBobStart);
         intakeBobPath = Paths.line(intakeBobStart, intakeBob).linear(intakeBobStart, intakeBob)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        bobIn1 = Paths.line(intakeBob, intakeBob2).linear(intakeBob, intakeBob2)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        bobOut1 = Paths.line(intakeBob2, intakeBob).linear(intakeBob2, intakeBob)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.3));
         shootBobPath = Paths.curve(intakeBob, shootBobControl1, shootBobControl2, shootBob).reverseTangent();
         driveToStuartPath = Paths.line(driveToStuartStart, driveToStuart).linear(driveToStuartStart, driveToStuart);
         intakeStuartPath = Paths.line(driveToStuart, intakeStuart).constant(intakeStuart)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        stuartIn1 = Paths.line(intakeStuart, intakeStuart2).linear(intakeStuart, intakeStuart2)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        stuartOut1 = Paths.line(intakeStuart2, intakeStuart).linear(intakeStuart2, intakeStuart)
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.3));
         shootStuartPath = Paths.line(shootStuartStart, shootStuart).linear(shootStuartStart, shootStuart);
         driveToParkPath = Paths.line(shootStuart, driveToPark).linear(shootStuart, driveToPark);
         parkPath = Paths.line(driveToPark, park).constant(park)
@@ -54,7 +64,7 @@ public abstract class TwoTipAuto extends Auto {
 
         // Poses for missed volleys
         Pose shootBobSad = poseFactory.of(43.5175, 123.6951, 90);
-        Pose driveToStuartSad = poseFactory.of(22.3614, 46.7562, 178.4381);
+        Pose driveToStuartSad = poseFactory.of(22.3614, 44, 178.4381);
         Pose driveToStuartSadControl1 = poseFactory.of(22.2679, 105.605, 0);
         Pose driveToStuartSadControl2 = poseFactory.of(44.1413, 46.1623, 0);
 
@@ -138,33 +148,36 @@ public abstract class TwoTipAuto extends Auto {
             followPath(driveToBobPath),
             robot.intake.intake(),
             followPath(intakeBobPath, 1000),
+            followPath(bobIn1, 500),
+            followPath(bobOut1, 500),
             new WaitCommand(500),
 
             // Proceed with actions given all shots were made
             /// READ CAMERA STREAM
-//                successfulShots(),
             missedShots(),
 
             // Intake from near flower
             followPath(intakeStuartPath, 1000),
+            followPath(stuartIn1, 500),
+            followPath(stuartOut1, 500),
             new WaitCommand(500),
 
             // Drive to shooting location
             followPath(shootStuartPath)
-                    .alongWith(parametricCommand(0.6, robot.intake.stop()))
                     .alongWith(parametricCommand(0.3, robot.intake.raiseHarvester())),
 
             // Shoot volley 5
             new WaitCommand(500),
             robot.shoot(),
+            robot.intake.stop(),
 
             followPath(driveToParkPath),
             followPath(parkPath)
         );
     }
-    @Autonomous(name = "Two Tip Auto d (Blue)", group = "Blue")
+    @Autonomous(name = "Two Tip Auto (Blue)", group = "Blue")
     public static class BlueAuto extends TwoTipAuto { }
 
-    @Autonomous(name = "Two Tip Auto d (Red)", group = "Red")
+    @Autonomous(name = "Two Tip Auto (Red)", group = "Red")
     public static class RedAuto extends TwoTipAuto { }
 }

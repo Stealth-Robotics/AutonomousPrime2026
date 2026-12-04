@@ -17,7 +17,7 @@ public class ShotCalculator {
     private static final Pose3D RED_LEFT_CELL = new Pose3D(57.5, 86, 60);
 
     private static final double MIN_LUT_DISTANCE_INCHES = 24.1;
-    private static final double MAX_LUT_DISTANCE_INCHES = 69.9;
+    private static final double MAX_LUT_DISTANCE_INCHES = 79.9;
 
     private static final int CONVERGENCE_ITERATIONS = 5;
 

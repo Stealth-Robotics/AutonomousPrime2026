@@ -21,8 +21,8 @@ public class Shooter extends StealthSubsystem {
     private final Servo gateServo;
     private final Servo hoodServo;
 
-    private static final double kP_SPINUP = 0.008;
-    private static final double kP_SHOOTING = 0.02;
+    private static final double kP_SPINUP = 0.005;
+    private static final double kP_SHOOTING = 0.03;
     private static final double kV = 0.002158;
     private static final double kS = 0.6125;
 

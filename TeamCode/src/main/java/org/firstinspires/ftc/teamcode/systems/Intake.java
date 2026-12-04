@@ -52,7 +52,7 @@ public class Intake extends StealthSubsystem {
     }
 
     public Command transfer() {
-        return instant(() -> intakeMotor.setPower(0.7));
+        return instant(() -> intakeMotor.setPower(1));
     }
 
     public Command outtake() {

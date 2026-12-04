@@ -17,7 +17,7 @@ public class ShotCalculator {
     private static final Pose3D RED_LEFT_CELL = new Pose3D(57.5, 86, 60);
 
     private static final double MIN_LUT_DISTANCE_INCHES = 24.1;
-    private static final double MAX_LUT_DISTANCE_INCHES = 79.9;
+    private static final double MAX_LUT_DISTANCE_INCHES = 69.9;
 
     private static final int CONVERGENCE_ITERATIONS = 5;
 
@@ -30,29 +30,28 @@ public class ShotCalculator {
     public ShotCalculator() {
         rpmLUT.add(24, 2900);
         rpmLUT.add(30, 3000);
-        rpmLUT.add(40, 3100);
-        rpmLUT.add(47, 3120);
-        rpmLUT.add(50, 3200);
-        rpmLUT.add(60, 3300);
-        rpmLUT.add(70, 3400);
-        rpmLUT.add(80, 3500);
+        rpmLUT.add(44.5, 3050);
+        rpmLUT.add(50, 3150);
+        rpmLUT.add(55, 3200);
+        rpmLUT.add(68, 3350);
+        rpmLUT.add(70, 3500);
+
 
         hoodLUT.add(24, 6);
         hoodLUT.add(30, 8);
-        hoodLUT.add(40, 10);
-        hoodLUT.add(47, 11);
-        hoodLUT.add(50, 12);
-        hoodLUT.add(60, 14);
-        hoodLUT.add(70, 14);
-        hoodLUT.add(80, 15);
+        hoodLUT.add(44.5, 12);
+        hoodLUT.add(50, 11);
+        hoodLUT.add(55, 10);
+        hoodLUT.add(68, 12);
+        hoodLUT.add(70, 13);
 
         // Experimental data, need to measure actual values
-        flightTimeLUT.add(24, 0.55);
+        flightTimeLUT.add(24, 0.5);
         flightTimeLUT.add(30, 0.55);
-        flightTimeLUT.add(40, 0.55);
+        flightTimeLUT.add(40, 0.6);
         flightTimeLUT.add(47, 0.6);
         flightTimeLUT.add(60, 0.65);
-        flightTimeLUT.add(80, 0.7);
+        flightTimeLUT.add(70, 0.7);
 
         rpmLUT.createLUT();
         hoodLUT.createLUT();

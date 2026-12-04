@@ -71,8 +71,8 @@ public class Drive extends StealthSubsystem {
             rotInput = Math.pow(rotInput, 3);
 
             follower.manual(ManualDrive.fieldCentric(
-                xInput,
                 yInput,
+                xInput,
                 rotInput,
                 follower.pose().heading()
             ));

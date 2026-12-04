@@ -74,9 +74,11 @@ public abstract class TwoTipAuto extends Auto {
             followPath(parkPath)
         );
     }
+
     public Command parkLeft() {
         return sequence(
-
+            followPath(driveToParkPath2),
+            followPath(parkPath2)
         );
     }
 
@@ -140,6 +142,7 @@ public abstract class TwoTipAuto extends Auto {
             robot.shoot(),
             robot.intake.stop(),
 
+            // Go to park
             park()
         );
     }
@@ -149,11 +152,19 @@ public abstract class TwoTipAuto extends Auto {
     @Autonomous(name = "Two Tip Auto (Red)", group = "Red")
     public static class RedAuto extends TwoTipAuto { }
 
-    @Autonomous(name = "Two Tip Auto (Blue)", group = "Blue")
+    @Autonomous(name = "Two Tip PL (Blue)", group = "Blue")
     public static class BlueAuto2 extends TwoTipAuto {
-        protected boolean parkRight = false;
+        @Override
+        public Command park() {
+            return parkLeft();
+        }
     }
 
-    @Autonomous(name = "Two Tip Auto (Red)", group = "Red")
-    public static class RedAuto2 extends TwoTipAuto { }
+    @Autonomous(name = "Two Tip PL (Red)", group = "Red")
+    public static class RedAuto2 extends TwoTipAuto {
+        @Override
+        public Command park() {
+            return parkLeft();
+        }
+    }
 }

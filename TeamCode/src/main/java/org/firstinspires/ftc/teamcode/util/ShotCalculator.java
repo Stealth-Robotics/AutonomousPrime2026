@@ -29,19 +29,19 @@ public class ShotCalculator {
 
     public ShotCalculator() {
         rpmLUT.add(24, 2900);
-        rpmLUT.add(30, 3000);
-        rpmLUT.add(40, 3100);
-        rpmLUT.add(47, 3120);
-        rpmLUT.add(50, 3200);
-        rpmLUT.add(60, 3300);
-        rpmLUT.add(70, 3400);
-        rpmLUT.add(80, 3500);
+        rpmLUT.add(30, 2950);
+        rpmLUT.add(40, 3000);
+        rpmLUT.add(47, 3050);
+        rpmLUT.add(50, 3100);
+        rpmLUT.add(60, 3200);
+        rpmLUT.add(70, 3300);
+        rpmLUT.add(80, 3400);
 
 
         hoodLUT.add(24, 6);
         hoodLUT.add(30, 8);
-        hoodLUT.add(40, 10);
-        hoodLUT.add(47, 11);
+        hoodLUT.add(40, 11);
+        hoodLUT.add(47, 12);
         hoodLUT.add(50, 12);
         hoodLUT.add(60, 14);
         hoodLUT.add(70, 14);
@@ -54,6 +54,7 @@ public class ShotCalculator {
         flightTimeLUT.add(47, 0.6);
         flightTimeLUT.add(60, 0.65);
         flightTimeLUT.add(70, 0.7);
+        flightTimeLUT.add(80, 0.7);
 
         rpmLUT.createLUT();
         hoodLUT.createLUT();

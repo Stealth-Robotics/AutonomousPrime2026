@@ -28,14 +28,13 @@ public class ShotCalculator {
     private ShotValues latestValues;
 
     public ShotCalculator() {
-        rpmLUT.add(24, 2950);
-        rpmLUT.add(30, 3000);
-        rpmLUT.add(40, 3020);
-        rpmLUT.add(47, 3050);
-        rpmLUT.add(50, 3100);
-        rpmLUT.add(60, 3200);
-        rpmLUT.add(70, 3300);
-        rpmLUT.add(80, 3400);
+        rpmLUT.add(24, 2900);
+        rpmLUT.add(30, 2900);
+        rpmLUT.add(40, 2900);
+        rpmLUT.add(50, 3000);
+        rpmLUT.add(60, 3150);
+        rpmLUT.add(70, 3250);
+        rpmLUT.add(80, 3350);
 
 
         hoodLUT.add(24, 6);

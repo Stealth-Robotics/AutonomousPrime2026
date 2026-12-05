@@ -15,8 +15,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Shooter extends StealthSubsystem {
-    private final Telemetry dash = FtcDashboard.getInstance().getTelemetry();
-
     private final DcMotorEx leftShooterMotor;
     private final DcMotorEx rightShooterMotor;
 
@@ -25,8 +23,8 @@ public class Shooter extends StealthSubsystem {
     private final Servo gateServo;
     private final Servo hoodServo;
 
-    private static final double kP_SPINUP = 0.012;
-    private static final double kP_SHOOTING = 0.044;
+    private static final double kP_SPINUP = 0.01;
+    private static final double kP_SHOOTING = 0.02;
     private static final double kV = 0.002158;
     private static final double kS = 0.6125;
 
@@ -34,7 +32,7 @@ public class Shooter extends StealthSubsystem {
 
     private ShooterState state = ShooterState.STOPPED;
 
-    private static final double RPM_TOLERANCE = 25;
+    private static final double RPM_TOLERANCE = 20;
 
     private static final double SUCK_RPM = -2000;
 
@@ -154,9 +152,5 @@ public class Shooter extends StealthSubsystem {
             leftShooterMotor.setPower(0);
             rightShooterMotor.setPower(0);
         }
-
-        dash.addData("current rpm", currentRPM);
-        dash.addData("target rpm", targetRPM);
-        dash.update();
     }
 }

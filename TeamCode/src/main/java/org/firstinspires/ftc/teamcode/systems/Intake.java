@@ -52,7 +52,7 @@ public class Intake extends StealthSubsystem {
     }
 
     public Command transfer() {
-        return instant(() -> intakeMotor.setPower(1));
+        return instant(() -> intakeMotor.setPower(0.8));
     }
 
     public Command outtake() {
@@ -67,6 +67,13 @@ public class Intake extends StealthSubsystem {
         return new InstantCommand(() -> {
             harvesterServo.setPosition(HARVESTER_UP_POSITION);
             harvesterState = HarvesterState.UP;
+        });
+    }
+
+    public Command harvesterShotBlock() {
+        return new InstantCommand(() -> {
+            harvesterServo.setPosition(HARVESTER_UP_POSITION + 0.1);
+            harvesterState = HarvesterState.DOWN;
         });
     }
 

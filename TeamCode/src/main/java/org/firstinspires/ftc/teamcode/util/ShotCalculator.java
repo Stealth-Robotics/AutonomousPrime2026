@@ -29,21 +29,21 @@ public class ShotCalculator {
 
     public ShotCalculator() {
         rpmLUT.add(24, 2900);
-        rpmLUT.add(30, 2980);
-        rpmLUT.add(40, 3000);
-        rpmLUT.add(50, 3020);
-        rpmLUT.add(60, 3100);
+        rpmLUT.add(30, 2900);
+        rpmLUT.add(40, 2900);
+        rpmLUT.add(50, 3000);
+        rpmLUT.add(60, 3150);
         rpmLUT.add(70, 3250);
         rpmLUT.add(80, 3350);
 
 
         hoodLUT.add(24, 6);
         hoodLUT.add(30, 8);
-        hoodLUT.add(40, 9);
-        hoodLUT.add(47, 10);
-        hoodLUT.add(50, 11);
-        hoodLUT.add(60, 12);
-        hoodLUT.add(70, 13);
+        hoodLUT.add(40, 11);
+        hoodLUT.add(47, 12);
+        hoodLUT.add(50, 12);
+        hoodLUT.add(60, 14);
+        hoodLUT.add(70, 14);
         hoodLUT.add(80, 15);
 
         // Experimental data, need to measure actual values

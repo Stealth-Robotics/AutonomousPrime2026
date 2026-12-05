@@ -49,6 +49,7 @@ public abstract class Teleop extends StealthOpMode {
             .whenPressed(robot.drive.resetPoseTo(Drive.PoseResetLocation.NEAR_LEFT_CORNER));
 
         driverGamepad.getGamepadButton(GamepadKeys.Button.X).whenPressed(robot.intake.toggleHarvester());
+        driverGamepad.getGamepadButton(GamepadKeys.Button.B).whenPressed(robot.intake.harvesterShotBlock());
 
         // Spinup
         operatorGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(

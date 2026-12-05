@@ -49,6 +49,7 @@ public class Robot extends StealthSubsystem {
         return sequence(
             shooter.runShooter(),
             waitUntil(shooter::atTargetRPM).withTimeout(2000),
+            waitUntil(turret::atAngle).withTimeout(500),
             waitUntil(() -> !turret.isWrapping()),
             shooter.openGate(),
             intake.transfer(),

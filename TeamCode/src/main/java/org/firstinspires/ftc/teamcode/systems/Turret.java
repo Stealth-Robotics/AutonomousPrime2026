@@ -15,7 +15,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.stealthrobotics.library.StealthSubsystem;
 
 public class Turret extends StealthSubsystem {
-    private final TurretState state = TurretState.TRACKING;
+    private TurretState state = TurretState.TRACKING;
 
     private final DcMotorEx turretMotor;
     private final PIDController turretController;

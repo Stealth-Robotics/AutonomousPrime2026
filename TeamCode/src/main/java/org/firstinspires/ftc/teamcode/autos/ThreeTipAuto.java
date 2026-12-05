@@ -189,9 +189,9 @@ public abstract class ThreeTipAuto extends Auto {
                 followPath(parkPath)
         );
     }
-    @Autonomous(name = "Two point Five Tip Auto (Blue)", group = "Blue")
+//    @Autonomous(name = "Two point Five Tip Auto (Blue)", group = "Blue")
     public static class BlueAuto extends ThreeTipAuto { }
 
-    @Autonomous(name = "Two point Five Tip Auto (Red)", group = "Red")
+//    @Autonomous(name = "Two point Five Tip Auto (Red)", group = "Red")
     public static class RedAuto extends ThreeTipAuto { }
 }

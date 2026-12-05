@@ -22,8 +22,7 @@ public abstract class TwoTipAuto extends Auto {
         Pose startToGarden = poseFactory.of(6.75, 9.0, -90);
         Pose startToGardenControl1 = poseFactory.of(16.1244, 37.5375, 0);
         Pose driveThroughTower = poseFactory.of(59.2771, 126.3834, -90);
-        Pose driveThroughTowerControl1 = poseFactory.of(66.1123, 16.7182, 0);
-        Pose driveThroughTowerControl2 = poseFactory.of(58.9547, 29.606, 0);
+        Pose driveThroughTowerControl1 = poseFactory.of(25, 128.35, 0);
         Pose intakeBobStart = poseFactory.of(46, 114, 90);
         Pose intakeBob = poseFactory.of(46, 128, 90);
         Pose intakeBob2 = poseFactory.of(46, 124, 90);
@@ -35,14 +34,14 @@ public abstract class TwoTipAuto extends Auto {
         Pose intakeStuart2 = poseFactory.of(17, 48, 180);
         Pose shootStuartStart = poseFactory.of(12.289, 48, 180);
         Pose shootStuart = poseFactory.of(37.8786, 121.66, -90);
-        Pose driveToPark = poseFactory.of(27.25, 88, 0);
-        Pose park = poseFactory.of(10, 90, 0);
+        Pose driveToPark = poseFactory.of(27.25, 90, 0);
+        Pose park = poseFactory.of(10, 92, 0);
         Pose driveToParkLeft = poseFactory.of(21.26, 124.87, -90);
-        Pose parkLeft = poseFactory.of(7.44, 124.87, -90);
+        Pose parkLeft = poseFactory.of(7.44, 120, -90);
 
         startToGardenPath = Paths.curve(start, startToGardenControl1, startToGarden).constant(startToGarden)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.8));
-        driveThroughTowerPath = Paths.curve(startToGarden, driveThroughTowerControl1, driveThroughTowerControl2, driveThroughTower).constant(driveThroughTower);
+        driveThroughTowerPath = Paths.curve(startToGarden, driveThroughTowerControl1, driveThroughTower).constant(driveThroughTower);
         driveToBobPath = Paths.line(driveThroughTower, intakeBobStart).linear(driveThroughTower, intakeBobStart);
         intakeBobPath = Paths.line(intakeBobStart, intakeBob).linear(intakeBobStart, intakeBob)
                 .with(Constants.foresightConfig.maxPathSpeed.at(0.5));

@@ -16,8 +16,8 @@ public class Intake extends StealthSubsystem {
     private final DcMotorEx intakeMotor;
     private final Servo harvesterServo;
 
-    private static final double HARVESTER_UP_POSITION = 0.1;
-    private static final double HARVESTER_DOWN_POSITION = 0.88;
+    private static final double HARVESTER_UP_POSITION = 0;
+    private static final double HARVESTER_DOWN_POSITION = 0.85;
 
     private HarvesterState harvesterState = HarvesterState.UP;
 
@@ -52,7 +52,7 @@ public class Intake extends StealthSubsystem {
     }
 
     public Command transfer() {
-        return instant(() -> intakeMotor.setPower(0.8));
+        return instant(() -> intakeMotor.setPower(1));
     }
 
     public Command outtake() {
@@ -72,7 +72,7 @@ public class Intake extends StealthSubsystem {
 
     public Command harvesterShotBlock() {
         return new InstantCommand(() -> {
-            harvesterServo.setPosition(HARVESTER_UP_POSITION + 0.1);
+            harvesterServo.setPosition(HARVESTER_UP_POSITION + 0.2);
             harvesterState = HarvesterState.DOWN;
         });
     }

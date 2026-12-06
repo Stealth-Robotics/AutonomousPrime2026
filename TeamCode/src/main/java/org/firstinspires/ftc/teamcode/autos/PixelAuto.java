@@ -11,8 +11,9 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-public class PixelAuto extends Auto{
+public abstract class PixelAuto extends Auto {
     Path driveToParkPath, parkPath;
+
     public void buildPaths() {
         Pose start = poseFactory.of(52.5, 8.414, -90);
         Pose driveToPark = poseFactory.of(8.0819, 80, 0);
@@ -33,12 +34,12 @@ public class PixelAuto extends Auto{
                 robot.shooter.closeGate(),
 
                 // Shoot 4 pollen
-                new WaitCommand(500),
-                robot.shoot(),
+                new WaitCommand(27000),
+                robot.shoot()
 
                 // Intake from the garden
-                followPath(driveToParkPath),
-                followPath(parkPath)
+//                followPath(driveToParkPath),
+//                followPath(parkPath)
         );
     }
 
